@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>세무조정 항목 자동추출기</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root{
+  --bg:#080b10;--bg2:#0e1219;--bg3:#141920;--bg4:#1b2130;
+  --border:#1e2740;--border2:#28324f;
+  --text:#dde4f0;--text2:#8899bb;--text3:#4a5878;
+  --acc:#3b82f6;--acc2:#6366f1;--acc3:#8b5cf6;
+  --grn:#10b981;--ylw:#f59e0b;--red:#ef4444;--cyn:#06b6d4;--orn:#f97316;
+  --r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:13px;line-height:1.6;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(59,130,246,.08),transparent);pointer-events:none;}
+header{padding:16px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;background:rgba(14,18,25,.95);backdrop-filter:blur(12px);position:sticky;top:0;z-index:200;}
+.logo{width:38px;height:38px;background:linear-gradient(135deg,var(--acc),var(--acc3));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;}
+.hd-txt h1{font-size:14px;font-weight:800;}
+.hd-txt p{font-size:11px;color:var(--text3);margin-top:1px;}
+.hd-badge{margin-left:auto;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.2);color:var(--acc);font-size:10px;padding:3px 10px;border-radius:20px;font-weight:600;}
+/* 탭 */
+.app-tabs{display:flex;align-items:center;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:66px;z-index:190;backdrop-filter:blur(12px);}
+.atab{display:flex;align-items:center;gap:7px;padding:11px 22px;cursor:pointer;font-size:13px;font-weight:600;color:var(--text3);border-bottom:2px solid transparent;transition:all .18s;user-select:none;white-space:nowrap;}
+.atab:hover{color:var(--text2);background:rgba(255,255,255,.02);}
+.atab.on{color:var(--acc);border-bottom-color:var(--acc);background:rgba(79,142,247,.04);}
+.atab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 4px;border-radius:9px;font-size:10px;font-weight:800;background:rgba(34,197,94,.15);color:var(--grn);}
+.tab-divider{width:1px;height:20px;background:var(--border);margin:0 4px;}
+.tab-pane{display:none;}
+.tab-pane.on{display:block;}
+/* 공통 */
+.wrap{max-width:1100px;margin:0 auto;padding:22px 20px;display:flex;flex-direction:column;gap:16px;}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.card-head{padding:11px 16px;background:var(--bg3);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+.card-head h2{font-size:13px;font-weight:700;}
+.akrow{display:flex;align-items:center;gap:10px;padding:9px 13px;background:var(--bg4);border:1px solid var(--border);border-radius:8px;margin-bottom:16px;}
+.akrow label{font-size:11px;font-weight:700;color:var(--text3);white-space:nowrap;}
+.akrow input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--text);outline:none;}
+.akrow input:focus{border-color:var(--acc);}
+/* 연도 그리드 */
+.yr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.yr-col{background:var(--bg3);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.yr-col-head{padding:9px 14px;background:var(--bg4);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.yr-col-head .lbl{font-size:13px;font-weight:700;color:var(--acc);}
+.yr-col-head .wt{font-size:10px;color:var(--text3);}
+.yr-slots{display:flex;flex-direction:column;gap:0;}
+/* 드롭존 */
+.dz-slot{border-bottom:1px solid var(--border);}
+.dz-slot:last-child{border-bottom:none;}
+.dz-slot-head{padding:6px 12px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.15);}
+.dz-slot-head .ico{font-size:12px;}
+.dz-slot-head .ttl{font-size:11px;font-weight:700;color:var(--text2);}
+.dz-slot-head .req{font-size:9px;color:var(--grn);background:rgba(16,185,129,.12);padding:1px 5px;border-radius:3px;font-weight:700;}
+.dz-slot-head .opt{font-size:9px;color:var(--text3);background:var(--bg4);padding:1px 5px;border-radius:3px;}
+.dz{margin:8px;padding:14px 10px;text-align:center;border:2px dashed var(--border);border-radius:7px;cursor:pointer;transition:all .18s;background:var(--bg4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:72px;}
+.dz:hover,.dz.hover{border-color:var(--acc);background:rgba(59,130,246,.05);}
+.dz.done{border-color:var(--grn);border-style:solid;background:rgba(16,185,129,.04);}
+.dz-ico{font-size:15px;}
+.dz-txt{font-size:10px;color:var(--text3);line-height:1.5;}
+.dz-txt strong{font-size:11px;color:var(--text2);display:block;margin-bottom:1px;}
+.dz-fname{font-size:9px;color:var(--grn);font-weight:600;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+/* 실행 바 */
+.run-bar{display:flex;align-items:center;gap:10px;padding:11px 16px;background:var(--bg4);border:1px solid var(--border);border-radius:9px;}
+.run-info{flex:1;font-size:11px;color:var(--text3);}
+.run-info b{color:var(--acc);}
+.btn-run{background:linear-gradient(135deg,var(--acc),var(--acc3));color:#fff;border:none;border-radius:8px;padding:10px 24px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Noto Sans KR',sans-serif;transition:all .18s;box-shadow:0 4px 14px rgba(59,130,246,.25);white-space:nowrap;}
+.btn-run:hover{transform:translateY(-1px);}
+.btn-run:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+.btn-sec{background:transparent;border:1px solid var(--border2);color:var(--text2);font-size:12px;padding:8px 16px;border-radius:7px;cursor:pointer;font-weight:600;font-family:'Noto Sans KR',sans-serif;}
+/* 결과 */
+.result-wrap{display:none;flex-direction:column;gap:14px;}
+.result-wrap.show{display:flex;}
+.yr-result{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);}
+.yr-result-head{padding:10px 16px;background:var(--bg3);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+.yr-label-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;background:rgba(59,130,246,.15);color:var(--acc);}
+.yr-result-head h3{font-size:13px;font-weight:700;}
+.yr-result-head .cnt{font-size:11px;color:var(--text3);margin-left:4px;}
+/* 요약 카드 */
+.sum-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;padding:12px 14px;border-bottom:1px solid var(--border);}
+.sc{background:var(--bg4);border:1px solid var(--border);border-radius:8px;padding:10px 14px;text-align:center;}
+.sc .lbl{font-size:10px;font-weight:700;color:var(--text3);margin-bottom:4px;}
+.sc .val{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;}
+.sc-ni{border-color:rgba(59,130,246,.3);background:rgba(59,130,246,.06);}
+.sc-ni .lbl{color:var(--acc);}
+.sc-cyn .val{color:var(--cyn);}
+.sc-ylw .val{color:var(--ylw);}
+/* 필터 */
+.fbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px 14px;}
+.fchip{padding:4px 12px;border:1px solid var(--border);border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;background:var(--bg4);color:var(--text2);transition:all .15s;}
+.fchip.on,.fchip:hover{border-color:var(--acc);background:rgba(59,130,246,.08);color:var(--acc);}
+.fbar-sep{flex:1;}
+.btn-copy{background:rgba(6,182,212,.1);border:1px solid rgba(6,182,212,.2);color:var(--cyn);font-size:11px;padding:4px 12px;border-radius:6px;cursor:pointer;font-weight:700;font-family:'Noto Sans KR',sans-serif;}
+/* 테이블 */
+.tbl-wrap{overflow-x:auto;padding:0 14px 14px;}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;}
+th{background:var(--bg3);padding:8px 10px;font-size:10px;font-weight:700;color:var(--text2);text-align:left;border-bottom:2px solid var(--border2);white-space:nowrap;}
+td{padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(30,39,64,.4);}
+.tag{display:inline-flex;align-items:center;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700;}
+.tag-inc{background:rgba(239,68,68,.12);color:var(--red);}
+.tag-na{background:rgba(245,158,11,.12);color:var(--ylw);}
+.tag-dec{background:rgba(16,185,129,.12);color:var(--grn);}
+.tag-exc{background:rgba(100,116,139,.12);color:var(--text2);}
+.amt{font-family:'JetBrains Mono',monospace;font-size:11px;white-space:nowrap;}
+.eff{font-size:10px;font-weight:700;}
+.eff-grn{color:var(--grn);}
+.eff-red{color:var(--red);}
+.eff-exc{color:var(--text3);}
+.note-cell{font-size:11px;color:var(--text3);max-width:180px;}
+/* 평가앱 연동 탭 */
+.sync-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.sync-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.sync-card-head{padding:9px 14px;background:var(--bg4);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.sync-card-head .yr{font-size:13px;font-weight:700;color:var(--acc);}
+.sync-card-body{padding:12px 14px;display:flex;flex-direction:column;gap:8px;}
+.sync-row{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:var(--bg4);border:1px solid var(--border);border-radius:7px;}
+.sync-row .k{font-size:11px;color:var(--text2);}
+.sync-row .v{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--text);}
+.sync-row.highlight{border-color:rgba(59,130,246,.3);background:rgba(59,130,246,.06);}
+.sync-row.highlight .k{color:var(--acc);}
+.sync-row.highlight .v{color:var(--acc);}
+.sync-section{font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--text3);text-transform:uppercase;margin-top:4px;margin-bottom:2px;}
+.btn-apply{width:100%;margin-top:10px;background:linear-gradient(135deg,var(--grn),#059669);color:#fff;border:none;border-radius:8px;padding:9px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Noto Sans KR',sans-serif;}
+.btn-apply:hover{opacity:.88;}
+.btn-apply:disabled{opacity:.3;cursor:not-allowed;}
+.empty-state{text-align:center;padding:48px 20px;color:var(--text3);}
+.empty-state .ico{font-size:32px;margin-bottom:12px;}
+/* 알림·오버레이·토스트 */
+.notice{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.18);border-radius:8px;padding:9px 13px;font-size:11px;color:#d97706;line-height:1.7;}
+#overlay{display:none;position:fixed;inset:0;background:rgba(8,11,16,.88);z-index:500;align-items:center;justify-content:center;flex-direction:column;gap:14px;}
+#overlay.show{display:flex;}
+.ov-spin{width:42px;height:42px;border:3px solid rgba(59,130,246,.2);border-top-color:var(--acc);border-radius:50%;animation:spin .9s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.ov-txt{font-size:13px;color:var(--text2);font-weight:600;}
+.ov-sub{font-size:11px;color:var(--text3);}
+#tw{position:fixed;top:70px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:7px;pointer-events:none;}
+.toast{padding:8px 14px;border-radius:8px;font-size:12px;font-weight:600;opacity:0;transform:translateX(10px);transition:all .25s;max-width:280px;}
+.toast.show{opacity:1;transform:translateX(0);}
+.ts{background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.3);color:var(--grn);}
+.tw-{background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.3);color:var(--ylw);}
+.te{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:var(--red);}
+.ti{background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.3);color:var(--acc);}
+.hidden{display:none!important;}
+</style>
+</head>
+<body>
+<div id="tw"></div>
+<div id="overlay"><div class="ov-spin"></div><div class="ov-txt" id="ov-msg">AI가 분석 중…</div><div class="ov-sub" id="ov-sub">잠시만 기다려주세요</div></div>
+
+<header>
+  <div class="logo">🧾</div>
+  <div class="hd-txt">
+    <h1>세무조정 항목 자동추출기</h1>
+    <p>세무조정계산서(소득금액조정합계표) — 3개년 · 순손익가치 세무조정 자동 판단</p>
+  </div>
+  <span class="hd-badge">AI 기반 · PDF/이미지</span>
+</header>
+
+<!-- 탭바 -->
+<div class="app-tabs">
+  <div class="atab on" id="atab-extract" onclick="switchTab('extract')"><span>🔍</span> 세무조정 추출</div>
+  <div class="tab-divider"></div>
+  <div class="atab" id="atab-sync" onclick="switchTab('sync')">
+    <span>📊</span> 비상장주식 평가앱 연동
+    <span class="atab-badge" id="sync-badge" style="display:none;"></span>
+  </div>
+</div>
+
+<!-- ══ 탭 1: 추출 ══ -->
+<div class="tab-pane on" id="pane-extract">
+<div class="wrap">
+
+  <div class="card">
+    <div class="card-head">
+      <span>📂</span><h2>연도별 서류 업로드</h2>
+      <span style="margin-left:auto;font-size:11px;color:var(--text3);">세무조정계산서(필수) + 자본금과적립금명세서(을)(권장) — 연도별 2종</span>
+    </div>
+    <div class="card-body">
+      <div class="akrow">
+        <label>🔑 API Key</label>
+        <input type="password" id="ak" placeholder="sk-ant-api03-… (Claude.ai에서 실행 시 불필요)" oninput="localStorage.setItem('_ak_ext',this.value)">
+        <span style="font-size:10px;color:var(--text3);white-space:nowrap;">로컬 실행 시에만 입력</span>
+      </div>
+      <div class="yr-grid">
+        
+    <div class="yr-col">
+      <div class="yr-col-head">
+        <span class="lbl">직전 1년</span>
+        <span class="wt">가중치 ×3</span>
+      </div>
+      <div class="yr-slots">
+        <!-- 세무조정계산서 -->
+        <div class="dz-slot">
+          <div class="dz-slot-head">
+            <span class="ico">📋</span>
+            <span class="ttl">세무조정계산서</span>
+            <span class="req">필수</span>
+          </div>
+          <div class="dz" id="dz-yr1-ta"
+            ondragover="dzO(event,'yr1','ta')" ondragleave="dzL('yr1','ta')" ondrop="dzD(event,'yr1','ta')"
+            onclick="document.getElementById('fi-yr1-ta').click()">
+            <input type="file" id="fi-yr1-ta" style="display:none" accept=".pdf,.png,.jpg,.jpeg"
+              onchange="setFile(this.files[0],'yr1','ta')">
+            <div class="dz-ico">📄</div>
+            <div class="dz-txt"><strong>드래그하거나 클릭</strong>소득금액조정합계표 포함</div>
+            <div class="dz-fname hidden" id="fn-yr1-ta"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+        
+    <div class="yr-col">
+      <div class="yr-col-head">
+        <span class="lbl">직전 2년</span>
+        <span class="wt">가중치 ×2</span>
+      </div>
+      <div class="yr-slots">
+        <!-- 세무조정계산서 -->
+        <div class="dz-slot">
+          <div class="dz-slot-head">
+            <span class="ico">📋</span>
+            <span class="ttl">세무조정계산서</span>
+            <span class="req">필수</span>
+          </div>
+          <div class="dz" id="dz-yr2-ta"
+            ondragover="dzO(event,'yr2','ta')" ondragleave="dzL('yr2','ta')" ondrop="dzD(event,'yr2','ta')"
+            onclick="document.getElementById('fi-yr2-ta').click()">
+            <input type="file" id="fi-yr2-ta" style="display:none" accept=".pdf,.png,.jpg,.jpeg"
+              onchange="setFile(this.files[0],'yr2','ta')">
+            <div class="dz-ico">📄</div>
+            <div class="dz-txt"><strong>드래그하거나 클릭</strong>소득금액조정합계표 포함</div>
+            <div class="dz-fname hidden" id="fn-yr2-ta"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+        
+    <div class="yr-col">
+      <div class="yr-col-head">
+        <span class="lbl">직전 3년</span>
+        <span class="wt">가중치 ×1</span>
+      </div>
+      <div class="yr-slots">
+        <!-- 세무조정계산서 -->
+        <div class="dz-slot">
+          <div class="dz-slot-head">
+            <span class="ico">📋</span>
+            <span class="ttl">세무조정계산서</span>
+            <span class="req">필수</span>
+          </div>
+          <div class="dz" id="dz-yr3-ta"
+            ondragover="dzO(event,'yr3','ta')" ondragleave="dzL('yr3','ta')" ondrop="dzD(event,'yr3','ta')"
+            onclick="document.getElementById('fi-yr3-ta').click()">
+            <input type="file" id="fi-yr3-ta" style="display:none" accept=".pdf,.png,.jpg,.jpeg"
+              onchange="setFile(this.files[0],'yr3','ta')">
+            <div class="dz-ico">📄</div>
+            <div class="dz-txt"><strong>드래그하거나 클릭</strong>소득금액조정합계표 포함</div>
+            <div class="dz-fname hidden" id="fn-yr3-ta"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+      </div>
+      <div class="run-bar" style="margin-top:14px;">
+        <div class="run-info">세무조정계산서 업로드: <b id="file-count">0</b>개년</div>
+        <button class="btn-sec" onclick="resetAll()">초기화</button>
+        <button class="btn-run" id="btn-run" onclick="runExtract()" disabled>🔍 세무조정 항목 추출</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 결과 -->
+  <div class="result-wrap" id="result-wrap">
+    <div class="notice">
+      ⚠️ <b>순자산가액 제외 항목:</b> §60~§66 평가대상자산 관련 유보 · 충당금/감가상각비 한도초과 · 미수이자 유보 · 사외유출·상여·배당 처분 항목<br>
+      <small style="color:var(--text3);">자본금과적립금조정명세서(을) 업로드 시 기말유보잔액 기준으로 더 정확하게 반영됩니다.</small>
+    </div>
+    
+    <div class="yr-result" id="result-yr1" style="display:none;">
+      <div class="yr-result-head" id="rh-yr1"></div>
+      <div class="sum-grid" id="sum-yr1"></div>
+      <div class="fbar" style="border-bottom:1px solid var(--border);padding-bottom:10px;">
+        <span class="fchip on" onclick="applyFilter('all',this)">전체</span>
+        <span style="width:1px;height:14px;background:var(--border);"></span>
+        <span class="fchip" style="color:var(--acc);" onclick="applyFilter('ni-add',this)">순손익 가산▲</span>
+        <span class="fchip" onclick="applyFilter('ni-dec',this)">순손익 차감▼</span>
+        <span style="width:1px;height:14px;background:var(--border);"></span>
+        <span class="fchip" onclick="applyFilter('ast',this)">순자산 반영</span>
+        <span class="fchip" onclick="applyFilter('exc',this)">제외</span>
+        <div class="fbar-sep"></div>
+        <button class="btn-copy" onclick="copyTable()">📋 전체 복사</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>#</th><th>항목명</th><th>조정유형</th>
+            <th style="text-align:right;">금액 (원)</th>
+            <th>소득처분</th><th>순손익영향</th>
+            <th class="note-cell">§17의3 판단</th>
+            <th>순자산영향</th>
+            <th class="note-cell">비고</th>
+          </tr></thead>
+          <tbody id="tbody-yr1"></tbody>
+        </table>
+      </div>
+    </div>
+    
+    <div class="yr-result" id="result-yr2" style="display:none;">
+      <div class="yr-result-head" id="rh-yr2"></div>
+      <div class="sum-grid" id="sum-yr2"></div>
+      <div class="fbar" style="border-bottom:1px solid var(--border);padding-bottom:10px;">
+        <span class="fchip on" onclick="applyFilter('all',this)">전체</span>
+        <span style="width:1px;height:14px;background:var(--border);"></span>
+        <span class="fchip" style="color:var(--acc);" onclick="applyFilter('ni-add',this)">순손익 가산▲</span>
+        <span class="fchip" onclick="applyFilter('ni-dec',this)">순손익 차감▼</span>
+        <span style="width:1px;height:14px;background:var(--border);"></span>
+        <span class="fchip" onclick="applyFilter('ast',this)">순자산 반영</span>
+        <span class="fchip" onclick="applyFilter('exc',this)">제외</span>
+        <div class="fbar-sep"></div>
+        <button class="btn-copy" onclick="copyTable()">📋 전체 복사</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>#</th><th>항목명</th><th>조정유형</th>
+            <th style="text-align:right;">금액 (원)</th>
+            <th>소득처분</th><th>순손익영향</th>
+            <th class="note-cell">§17의3 판단</th>
+            <th>순자산영향</th>
+            <th class="note-cell">비고</th>
+          </tr></thead>
+          <tbody id="tbody-yr2"></tbody>
+        </table>
+      </div>
+    </div>
+    
+    <div class="yr-result" id="result-yr3" style="display:none;">
+      <div class="yr-result-head" id="rh-yr3"></div>
+      <div class="sum-grid" id="sum-yr3"></div>
+      <div class="fbar" style="border-bottom:1px solid var(--border);padding-bottom:10px;">
+        <span class="fchip on" onclick="applyFilter('all',this)">전체</span>
+        <span style="width:1px;height:14px;background:var(--border);"></span>
+        <span class="fchip" style="color:var(--acc);" onclick="applyFilter('ni-add',this)">순손익 가산▲</span>
+        <span class="fchip" onclick="applyFilter('ni-dec',this)">순손익 차감▼</span>
+        <span style="width:1px;height:14px;background:var(--border);"></span>
+        <span class="fchip" onclick="applyFilter('ast',this)">순자산 반영</span>
+        <span class="fchip" onclick="applyFilter('exc',this)">제외</span>
+        <div class="fbar-sep"></div>
+        <button class="btn-copy" onclick="copyTable()">📋 전체 복사</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>#</th><th>항목명</th><th>조정유형</th>
+            <th style="text-align:right;">금액 (원)</th>
+            <th>소득처분</th><th>순손익영향</th>
+            <th class="note-cell">§17의3 판단</th>
+            <th>순자산영향</th>
+            <th class="note-cell">비고</th>
+          </tr></thead>
+          <tbody id="tbody-yr3"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══ 탭 2: 평가앱 연동 ══ -->
+<div class="tab-pane" id="pane-sync">
+<div class="wrap">
+  <div class="card">
+    <div class="card-head">
+      <span>📊</span><h2>비상장주식 평가앱 연동 데이터</h2>
+      <span style="margin-left:auto;font-size:11px;color:var(--text3);">자본금과적립금명세서(을) 업로드 시 기말유보잔액 기준 적용</span>
+    </div>
+    <div class="card-body">
+      <div class="notice" style="margin-bottom:14px;">
+        📥 <b>사용 방법:</b> 각 연도별 "JSON 다운로드" → 비상장주식평가앱 STEP 2(순손익가치) 세무조정 입력 참고 · STEP 3(순자산가치) 세무조정 항목 직접 입력<br>
+        <small style="color:var(--text3);">순손익가치 세무조정 순액을 추출합니다. 순자산 유보잔액 반영은 비상장주식평가앱에서 자본금과적립금명세서(을)를 직접 업로드하세요.</small>
+      </div>
+      <div id="sync-container">
+        <div class="empty-state">
+          <div class="ico">📋</div>
+          <div>먼저 추출 탭에서 서류를 분석해주세요</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+const PROMPT_TA = `이 PDF는 세무조정계산서(소득금액조정합계표 포함)입니다.
+모든 페이지를 분석하여 아래 JSON만 반환하세요 (다른 텍스트 없이).
+
+{
+  "법인명": "문자열또는null",
+  "사업연도": "YYYY",
+  "조정항목": [
+    {
+      "항목명": "문자열",
+      "조정유형": "익금산입" | "손금불산입" | "손금산입" | "익금불산입",
+      "금액": 숫자,
+      "소득처분": "유보" | "△유보" | "기타사외유출" | "상여" | "배당" | "기타",
+      "순손익영향": "가산" | "차감" | "제외",
+      "순손익비고": "§17의3 적용 근거 간략 기술",
+      "순자산영향": "자산가산" | "자산차감" | "부채가산" | "부채차감" | "제외",
+      "비고": "근거조문 또는 간략 설명"
+    }
+  ],
+  "합계": {
+    "익금산입": 숫자또는null,
+    "손금불산입": 숫자또는null,
+    "손금산입": 숫자또는null,
+    "익금불산입": 숫자또는null,
+    "각사업연도소득금액": 숫자또는null
+  }
+}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+순손익영향 판단 기준 (상증세법 시행령 §56 · 시행규칙 §17의3)
+기초: 결산서상 당기순이익 기준으로 아래 항목을 가산·차감
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+【가산 — 손금산입·익금불산입 항목 중 실질 수익인 것】
+다음 항목이 손금산입·익금불산입으로 처리된 경우 → 가산:
+- 수입배당금 익금불산입
+- 기부금 한도초과액의 이월공제 손금산입
+- 외화환산이익 (법인세 계산 시 반영하지 않은 경우)
+- 이월된 업무용승용차 관련 손금산입액
+- 국세·과오납 환급금이자
+
+【차감 — 익금산입·손금불산입 항목 중 순손익에서 제외할 것】
+다음 항목이 익금산입·손금불산입으로 처리된 경우 → 차감:
+- 벌금·과태료·가산세
+- 손금불산입 공과금 (잡손실, 공과금 등)
+- 업무무관비용·업무무관지출
+- 업무무관자산 관련 지급이자 손금불산입
+- 접대비 한도초과액
+- 기부금 한도초과액
+- 법인세·법인지방소득세·농어촌특별세 (총결정세액)
+- 외국납부세액 (외국납부세액공제 적용 시)
+- 감가상각비 시인부족액
+- 외화환산손실 (법인세 계산 시 반영하지 않은 경우)
+- 징벌적 손해배상금 손금불산입
+- 업무용승용차 관련 손금불산입 (감가상각비 한도초과 포함)
+
+【제외 — 순손익 계산에 포함하지 않는 것】
+- 이월결손금 보전에 충당한 금액
+- 자산처분손익·재해손실·채무면제이익 등 비경상적 손익
+- 소득처분이 "소득처분없음"인 항목
+- 유보·△유보 항목 중 단순 기간귀속 차이인 것 (전기미수이자 환입 등)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+순자산영향 판단 (상증령 §55 · 상증칙 §17의2)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- 개발비(무형고정자산) → 자산차감
+- 이연법인세자산 → 자산차감
+- 이연법인세부채 → 부채가산
+- 선급비용(기간경과 확정분) → 자산차감
+- 퇴직금추계액 → 부채가산
+- 조세특례제한법 준비금 및 충당금 → 부채차감
+- §60~§66 평가대상자산(토지·건물·주식) 관련 유보 → 제외
+- 충당금한도초과·감가상각비한도초과·재고자산평가감 → 제외
+- 사외유출·상여·배당 처분 항목 → 제외
+- 기타 회계 미처리 양(+)유보 → 자산가산
+
+금액 단위: 원. 천원/백만원 단위인 경우 원으로 변환.`;
+const PROMPT_KL = `이 PDF는 자본금과 적립금 조정명세서(을)입니다.
+모든 페이지를 분석하여 아래 JSON만 반환하세요 (다른 텍스트 없이).
+
+{
+  "사업연도": "YYYY",
+  "유보항목": [
+    {
+      "항목명": "문자열",
+      "기초잔액": 숫자,
+      "당기감소": 숫자,
+      "당기증가": 숫자,
+      "기말잔액": 숫자,
+      "순자산반영": "반영" | "제외",
+      "순자산영향": "자산가산" | "자산차감" | "부채가산" | "부채차감" | "제외",
+      "비고": "설명"
+    }
+  ],
+  "유보합계": 숫자또는null
+}
+
+━━━ 순자산 반영 여부 판단 (상증세법 해설 · 사전-2019-법령해석재산-0276) ━━━
+
+【반영 항목 — 기말유보잔액을 순자산가액에 직접 가감】
+- 이연법인세자산 유보 → 자산차감, 반영
+- 이연법인세부채 유보 → 부채가산, 반영
+- 기타 양(+)유보 (회계 미처리분) → 자산가산, 반영
+
+【제외 항목 — 유보잔액을 별도로 가감하지 않음】
+- 개발비 유보 → 제외
+  (개발비는 §17의2에서 B/S 장부가액 직접 차감. 관련 유보잔액은 별도 가감 안 함)
+- 준비금 유보 → 제외
+  (준비금은 §17의2에서 B/S 부채 직접 차감. 관련 유보잔액은 별도 가감 안 함)
+- 국고보조금 유보 → 제외
+  (국고보조금은 B/S 자산차감 금액을 직접 가산. 관련 유보잔액은 별도 가감 안 함. 서면4팀-3315)
+- 퇴직금추계액·퇴직급여충당금 유보 → 제외
+  (퇴직금추계액은 실제 추계액 전액을 §17의2에서 부채 가산. 유보잔액≠추계액이므로 별도 가감 안 함)
+- 대손충당금·퇴직급여충당금 등 제 충당금 유보 → 제외
+- 미수이자·수입이자 유보 → 제외 (상증법 §63④ 예금평가에서 이미 반영)
+- 감가상각비한도초과 → 제외 (§60~§66 평가 자산 관련)
+- 재고자산평가감 → 제외 (§60~§66 평가 자산 관련)
+- 건설자금이자·지분법적용주식·토지건물재평가차액 → 제외 (§60~§66 평가 자산 관련)
+- 일시상각충당금 → 제외 (§60~§66 평가 고정자산 관련)
+
+△(음수) 유보는 음수로 표현. 금액 단위: 원.`;
+
+const $ = id => document.getElementById(id);
+
+function toast(msg, t='i'){
+  const el=document.createElement('div');
+  el.className='toast t'+t; el.textContent=msg;
+  $('tw').appendChild(el);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('show')));
+  setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),300);},3400);
+}
+
+/* ══ 탭 ══ */
+function switchTab(t){
+  document.querySelectorAll('.atab').forEach(e=>e.classList.remove('on'));
+  document.querySelectorAll('.tab-pane').forEach(e=>e.classList.remove('on'));
+  document.getElementById('atab-'+t).classList.add('on');
+  document.getElementById('pane-'+t).classList.add('on');
+  if(t==='sync') renderSyncTab();
+}
+
+/* ══ 파일 관리 ══ */
+const YEARS=['yr1','yr2','yr3'];
+const YR_SHORT={yr1:'직전 1년',yr2:'직전 2년',yr3:'직전 3년'};
+const YR_WT={yr1:3,yr2:2,yr3:1};
+// files[yr][zone] zone: ta(세무조정계산서), kl(자본금적립금을)
+const files={yr1:{ta:null},yr2:{ta:null},yr3:{ta:null}};
+const results={yr1:null,yr2:null,yr3:null};
+
+function dzO(e,yr,z){e.preventDefault();$('dz-'+yr+'-'+z).classList.add('hover');}
+function dzL(yr,z){$('dz-'+yr+'-'+z).classList.remove('hover');}
+function dzD(e,yr,z){
+  e.preventDefault();e.stopPropagation();
+  dzL(yr,z);
+  setFile(e.dataTransfer?.files?.[0],yr,z);
+}
+function setFile(file,yr,z){
+  if(!file) return;
+  const ok=['application/pdf','image/png','image/jpeg','image/jpg'];
+  if(!ok.includes(file.type)){toast('PDF 또는 이미지만 지원','e');return;}
+  files[yr][z]=file;
+  $('dz-'+yr+'-'+z).className='dz done';
+  const fn=$('fn-'+yr+'-'+z);
+  fn.textContent=file.name; fn.classList.remove('hidden');
+  updateRunBtn();
+}
+function updateRunBtn(){
+  const cnt=YEARS.reduce((s,yr)=>s+(files[yr].ta?1:0),0);
+  $('file-count').textContent=cnt;
+  $('btn-run').disabled=cnt===0;
+}
+
+/* ══ API ══ */
+async function toB64(file){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=e=>res(e.target.result.split(',')[1]);
+    r.onerror=rej; r.readAsDataURL(file);
+  });
+}
+function parseJ(txt){
+  let t=txt.trim().replace(/^```json\s*/i,'').replace(/^```\s*/,'').replace(/\s*```$/,'').trim();
+  try{return JSON.parse(t);}catch{}
+  for(let i=0;i<t.length;i++){
+    if(t[i]==='{'){try{return JSON.parse(t.slice(i));}catch{}}
+  }
+  throw new Error('JSON 파싱 실패');
+}
+async function callAPI(file, prompt){
+  const ak=$('ak').value.trim();
+  const b64=await toB64(file);
+  const isPDF=file.type==='application/pdf';
+  const cb=isPDF?{type:'document',source:{type:'base64',media_type:'application/pdf',data:b64}}
+                :{type:'image',source:{type:'base64',media_type:file.type,data:b64}};
+  const hdrs={'Content-Type':'application/json','anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'};
+  if(ak) hdrs['x-api-key']=ak;
+  const res=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',headers:hdrs,
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:6000,
+      messages:[{role:'user',content:[cb,{type:'text',text:prompt}]}]})
+  });
+  if(!res.ok){
+    const e=await res.json().catch(()=>({}));
+    const msg=e.error?.message||'HTTP '+res.status;
+    if(res.status===429 && (callAPI.retry||0)<3){
+      callAPI.retry=(callAPI.retry||0)+1;
+      const wait=10000*callAPI.retry;
+      toast('토큰 한도 초과 — '+wait/1000+'초 후 재시도...','w');
+      await new Promise(r=>setTimeout(r,wait));
+      callAPI.retry=0;
+      return callAPI(file,prompt);
+    }
+    throw new Error(msg);
+  }
+  const d=await res.json();
+  return parseJ((d.content||[]).filter(c=>c.type==='text').map(c=>c.text).join(''));
+}
+
+/* ══ 추출 실행 ══ */
+async function runExtract(){
+  const targets=YEARS.filter(yr=>files[yr].ta);
+  if(!targets.length){toast('세무조정계산서를 먼저 업로드하세요','w');return;}
+  $('btn-run').disabled=true;
+  showOverlay('AI가 서류를 분석 중입니다…','세무조정계산서와 유보명세서를 동시에 분석합니다');
+
+  const tasks=targets.map(async yr=>{
+    try{
+      const taData=await callAPI(files[yr].ta, PROMPT_TA);
+      const items=(taData.조정항목||[]).map((it,i)=>({...it,_id:i+1}));
+      results[yr]={yr,
+        corpName:taData.법인명||'',
+        year:taData.사업연도||'',
+        items,
+        reserves:[],
+        totals:taData.합계||{}
+      };
+    }catch(err){
+      results[yr]=null;
+      toast(YR_SHORT[yr]+' 추출 실패: '+err.message,'e');
+    }
+  });
+
+  await Promise.all(tasks);
+  hideOverlay();
+  renderAll();
+  const total=YEARS.reduce((s,yr)=>s+(results[yr]?.items.length||0),0);
+  if(total>0){
+    toast('총 '+total+'개 항목 추출 완료','s');
+    const badge=$('sync-badge');
+    if(badge){badge.textContent=total;badge.style.display='inline-flex';}
+  }
+  $('btn-run').disabled=false;
+}
+
+/* ══ 렌더링 (추출 결과 탭) ══ */
+const EFFECT_MAP={
+  '자산가산':'<span class="eff eff-grn">▲자산+</span>',
+  '자산차감':'<span class="eff eff-red">▼자산−</span>',
+  '부채가산':'<span class="eff" style="color:var(--orn);">▲부채+</span>',
+  '부채차감':'<span class="eff" style="color:var(--cyn);">▼부채−</span>',
+  '제외':'<span class="eff eff-exc">— 제외</span>',
+};
+const NI_MAP={
+  '가산':'<span class="eff eff-grn">▲가산 (결산+)</span>',
+  '차감':'<span class="eff eff-red">▼차감 (결산-)</span>',
+  '제외':'<span class="eff eff-exc">— 제외</span>',
+};
+const TYPE_TAG={
+  '익금산입':'<span class="tag tag-inc">익금산입</span>',
+  '손금불산입':'<span class="tag tag-na">손금불산입</span>',
+  '손금산입':'<span class="tag tag-dec">손금산입</span>',
+  '익금불산입':'<span class="tag tag-exc">익금불산입</span>',
+};
+let curFilter='all';
+
+function renderAll(){
+  $('result-wrap').classList.add('show');
+  YEARS.forEach(yr=>renderYr(yr));
+}
+function renderYr(yr){
+  const r=results[yr];
+  const box=$('result-'+yr);
+  if(!r||!r.items.length){box.style.display='none';return;}
+  box.style.display='block';
+  const head=$('rh-'+yr);
+  if(head) head.innerHTML=
+    '<span class="yr-label-badge">'+YR_SHORT[yr]+'</span>'+
+    '<h3>'+(r.corpName||'법인')+(r.year?' · '+r.year+'년':'')+'</h3>'+
+    '<span class="cnt">(조정 '+r.items.length+'건'+(r.reserves.length?' · 유보 '+r.reserves.length+'건':'')+')</span>';
+  renderSummary(yr,r);
+  renderTable(yr,r.items);
+}
+function renderSummary(yr,r){
+  const items=r.items;
+  const niAdd=items.filter(i=>i.순손익영향==='가산').reduce((s,i)=>s+(i.금액||0),0);
+  const niDec=items.filter(i=>i.순손익영향==='차감').reduce((s,i)=>s+(i.금액||0),0);
+  const niNet=niAdd-niDec;
+  const astAdj=items.filter(i=>i.순자산영향==='자산가산').reduce((s,i)=>s+(i.금액||0),0)
+              -items.filter(i=>i.순자산영향==='자산차감').reduce((s,i)=>s+(i.금액||0),0);
+  const dbtAdj=items.filter(i=>i.순자산영향==='부채가산').reduce((s,i)=>s+(i.금액||0),0)
+              -items.filter(i=>i.순자산영향==='부채차감').reduce((s,i)=>s+(i.금액||0),0);
+  const el=$('sum-'+yr);
+  if(!el) return;
+  const fmtW=v=>{
+    const abs=Math.abs(v).toLocaleString()+'원';
+    if(v===0) return '0원';
+    return (v>0?'+':'-')+abs;
+  };
+  el.innerHTML=
+    '<div class="sc sc-ni">'+
+      '<div class="lbl">▶ 순손익 세무조정 순액 (상증칙§17의3)</div>'+
+      '<div class="val" style="font-size:17px;color:'+(niNet>=0?'var(--acc)':'var(--red)')+';">'+fmtW(niNet)+'</div>'+
+      '<div style="font-size:10px;color:var(--text3);margin-top:3px;">가산 +'+niAdd.toLocaleString()+' / 차감 -'+niDec.toLocaleString()+'</div>'+
+      '<div style="font-size:10px;color:var(--text3);margin-top:2px;">§17의3 제외: '+items.filter(function(i){return i.순손익영향==="제외";}).length+'개 항목</div>'+
+    '</div>'+
+    '<div class="sc sc-cyn">'+
+      '<div class="lbl">순자산 자산 조정 순액</div>'+
+      '<div class="val">'+fmtW(astAdj)+'</div>'+
+    '</div>'+
+    '<div class="sc sc-ylw">'+
+      '<div class="lbl">순자산 부채 조정 순액</div>'+
+      '<div class="val">'+fmtW(dbtAdj)+'</div>'+
+    '</div>';
+}
+function renderTable(yr,items){
+  const tbody=$('tbody-'+yr);
+  if(!tbody) return;
+  let list=items;
+  if(curFilter==='ni-add') list=items.filter(i=>i.순손익영향==='가산');
+  else if(curFilter==='ni-dec') list=items.filter(i=>i.순손익영향==='차감');
+  else if(curFilter==='ast') list=items.filter(i=>i.순자산영향!=='제외');
+  else if(curFilter==='exc') list=items.filter(i=>i.순자산영향==='제외');
+  tbody.innerHTML=list.length===0
+    ?'<tr><td colspan="9" style="text-align:center;color:var(--text3);padding:20px;">해당 항목 없음</td></tr>'
+    :list.map(it=>'<tr>'+
+      '<td style="color:var(--text3);font-family:monospace;font-size:10px;">'+it._id+'</td>'+
+      '<td style="font-weight:600;">'+(it.항목명||'—')+'</td>'+
+      '<td>'+(TYPE_TAG[it.조정유형]||'—')+'</td>'+
+      '<td style="text-align:right;" class="amt">'+(it.금액!=null?Math.round(it.금액).toLocaleString():'-')+'</td>'+
+      '<td style="font-size:11px;color:var(--text2);">'+(it.소득처분||'—')+'</td>'+
+      '<td>'+(NI_MAP[it.순손익영향]||'—')+'</td>'+
+      '<td class="note-cell">'+(it.순손익비고||'')+'</td>'+
+      '<td>'+(EFFECT_MAP[it.순자산영향]||'—')+'</td>'+
+      '<td class="note-cell">'+(it.비고||'')+'</td>'+
+      '</tr>').join('');
+}
+function applyFilter(f,el){
+  curFilter=f;
+  document.querySelectorAll('.fchip').forEach(e=>e.classList.remove('on'));
+  el.classList.add('on');
+  YEARS.forEach(yr=>{const r=results[yr];if(r&&r.items.length)renderTable(yr,r.items);});
+}
+function copyTable(){
+  const rows=[['연도','#','항목명','조정유형','금액(원)','소득처분','순손익영향','순자산영향','비고']];
+  YEARS.forEach(yr=>{
+    const r=results[yr];if(!r)return;
+    r.items.forEach(it=>rows.push([YR_SHORT[yr],it._id,it.항목명||'',it.조정유형||'',
+      it.금액!=null?Math.round(it.금액):'',it.소득처분||'',
+      it.순손익영향||'',it.순자산영향||'',it.비고||'']));
+  });
+  navigator.clipboard.writeText(rows.map(r=>r.join('\t')).join('\n'))
+    .then(()=>toast('전체 복사 완료 (엑셀에 붙여넣기)','s')).catch(()=>toast('복사 실패','e'));
+}
+
+/* ══ 평가앱 연동 탭 ══ */
+function calcSyncData(yr){
+  const r=results[yr];
+  if(!r||!r.items.length) return null;
+  const items=r.items;
+  const sum=(arr)=>arr.reduce((s,i)=>s+(i.금액||0),0);
+  const byEff=(eff)=>items.filter(i=>i.순자산영향===eff);
+  const byNm=(kws)=>items.filter(i=>kws.some(k=>i.항목명&&i.항목명.includes(k)));
+
+  // 순손익
+  const niAdd=sum(items.filter(i=>i.순손익영향==='가산'));
+  const niDec=sum(items.filter(i=>i.순손익영향==='차감'));
+  const niNet=niAdd-niDec;
+
+  // 순자산 조정 (세무조정계산서 기준)
+  const evalDiff   =sum(byEff('자산가산').filter(i=>!['개발비','이연법인세','선급비용','잉여금'].some(k=>i.항목명&&i.항목명.includes(k))));
+  const reserveAdd =sum(byEff('자산가산'));
+  const devCost    =sum(byNm(['개발비','연구개발비']));
+  const deferredTax=sum(byNm(['이연법인세자산']));
+  const prepaid    =sum(byNm(['선급비용']));
+  const preRights  =sum(byNm(['잉여금']).filter(i=>i.항목명&&i.항목명.includes('증자')));
+  const capDecrease=sum(byNm(['유상감자']));
+  const retire     =sum(byEff('부채가산').filter(i=>i.항목명&&i.항목명.includes('퇴직')));
+  const deferredLiab=sum(byNm(['이연법인세부채']));
+  const taxReserve =sum(byEff('부채차감'));
+
+  // 유보잔액 기준 조정 (자본금적립금(을))
+  const reserves=r.reserves||[];
+  const klByNm=(kws)=>reserves.filter(i=>kws.some(k=>i.항목명&&i.항목명.includes(k)));
+  const klSum=(arr)=>arr.reduce((s,i)=>s+(i.기말잔액||0),0);
+  // 자본금과적립금명세서(을) 기준:
+  // 해설서(사전-2019-법령해석재산-0276) 기준 → 이연법인세 유보잔액만 반영
+  // 개발비·준비금·국고보조금·퇴직금·충당금 유보잔액은 별도 가감 안 함
+  const klDeferredTax =Math.abs(klSum(klByNm(['이연법인세자산'])));
+  const klDeferredLiab=Math.abs(klSum(klByNm(['이연법인세부채'])));
+  // 기타 양(+)유보 (회계 미처리분): 제외 항목을 모두 뺀 순 양(+)유보잔액
+  const excludeKws=['개발비','이연법인세','준비금','퇴직','충당금','미수이자','수입이자',
+                    '감가상각','재고자산','건설자금','지분법','토지','건물','국고보조금','일시상각'];
+  const klOtherAdd=Math.max(0,
+    klSum(reserves.filter(i=>i.기말잔액>0 && !excludeKws.some(k=>i.항목명&&i.항목명.includes(k))))
+  );
+
+  return{yr,corpName:r.corpName,year:r.year,niNet,niAdd,niDec,
+    ta:{evalDiff,reserveAdd,devCost,deferredTax,prepaid,preRights,capDecrease,retire,deferredLiab,taxReserve},
+    kl:{deferredTax:klDeferredTax, deferredLiab:klDeferredLiab, otherAdd:klOtherAdd},
+    hasKL:false  // 자본금과적립금명세서(을)는 비상장주식평가앱에서 직접 업로드
+  };
+}
+
+function renderSyncTab(){
+  const container=$('sync-container');
+  if(!container) return;
+  const anyResult=YEARS.some(yr=>results[yr]&&results[yr].items.length);
+  if(!anyResult){
+    container.innerHTML='<div class="empty-state"><div class="ico">📋</div><div>먼저 추출 탭에서 서류를 분석해주세요</div></div>';
+    return;
+  }
+  const fmt=(v,suffix='원')=>{
+    if(!v||v===0) return '0'+suffix;
+    return Math.round(Math.abs(v)).toLocaleString()+suffix;
+  };
+  const fmtS=(v)=>{
+    if(!v) return '—';
+    const abs=Math.round(Math.abs(v)).toLocaleString()+'원';
+    return (v>=0?'+':'-')+abs;
+  };
+
+  container.innerHTML='<div class="sync-grid">'+
+    YEARS.map(yr=>{
+      const d=calcSyncData(yr);
+      if(!d) return '<div class="sync-card"><div class="sync-card-head"><span class="yr">'+YR_SHORT[yr]+'</span><span style="font-size:10px;color:var(--text3);">자료 없음</span></div></div>';
+      const src=d.hasKL?'kl':'ta'; // 자본금적립금(을) 우선, 없으면 세무조정계산서
+      const adj=d.hasKL?d.kl:d.ta;
+      return '<div class="sync-card">'+
+        '<div class="sync-card-head">'+
+          '<span class="yr">'+YR_SHORT[yr]+'</span>'+
+          '<span style="font-size:10px;color:var(--text3);">'+(d.corpName||'')+(d.year?' '+d.year+'년':'')+'</span>'+
+        '</div>'+
+        '<div class="sync-card-body">'+
+          '<div class="sync-section">① 순손익가치 조정</div>'+
+          '<div class="sync-row highlight"><span class="k">세무조정 순액 (가산−차감)</span><span class="v">'+fmtS(d.niNet)+'</span></div>'+
+          '<div class="sync-row"><span class="k">익금산입·손금불산입 합계</span><span class="v">+'+fmt(d.niAdd)+'</span></div>'+
+          '<div class="sync-row"><span class="k">손금산입·익금불산입 합계</span><span class="v">-'+fmt(d.niDec)+'</span></div>'+
+          '<div class="sync-section" style="margin-top:8px;">② 순자산가액 세무조정 '+(d.hasKL?'(유보잔액 기준)':'(조정금액 기준)')+'</div>'+
+          (d.hasKL?(
+            (adj.deferredTax?'<div class="sync-row"><span class="k">이연법인세자산 차감 (유보잔액)</span><span class="v">-'+fmt(adj.deferredTax)+'</span></div>':'')+
+            (adj.deferredLiab?'<div class="sync-row"><span class="k">이연법인세부채 가산 (유보잔액)</span><span class="v">+'+fmt(adj.deferredLiab)+'</span></div>':'')+
+            (adj.otherAdd?'<div class="sync-row"><span class="k">기타 양유보 가산 (회계미처리분)</span><span class="v">+'+fmt(adj.otherAdd)+'</span></div>':'')+
+            (!adj.deferredTax&&!adj.deferredLiab&&!adj.otherAdd?
+              '<div style="font-size:11px;color:var(--text3);padding:6px 4px;">해당 유보잔액 없음</div>':'')+
+            '<div style="font-size:10px;color:var(--text3);padding:4px 4px 0;line-height:1.5;">'+
+            '※ 개발비·준비금·국고보조금·퇴직금은 유보잔액과 무관하게<br>평가앱 STEP3에서 B/S 장부가액 기준으로 직접 입력하세요</div>'
+          ):(
+            (adj.devCost?'<div class="sync-row"><span class="k">개발비 차감</span><span class="v">-'+fmt(adj.devCost)+'</span></div>':'')+
+            (adj.deferredTax?'<div class="sync-row"><span class="k">이연법인세자산 차감</span><span class="v">-'+fmt(adj.deferredTax)+'</span></div>':'')+
+            (adj.deferredLiab?'<div class="sync-row"><span class="k">이연법인세부채 가산</span><span class="v">+'+fmt(adj.deferredLiab)+'</span></div>':'')+
+            (adj.retire?'<div class="sync-row"><span class="k">퇴직금추계액 가산</span><span class="v">+'+fmt(adj.retire)+'</span></div>':'')+
+            (adj.taxReserve?'<div class="sync-row"><span class="k">준비금 차감</span><span class="v">-'+fmt(adj.taxReserve)+'</span></div>':'')+
+            (adj.prepaid?'<div class="sync-row"><span class="k">선급비용 차감</span><span class="v">-'+fmt(adj.prepaid)+'</span></div>':'')+
+            (!adj.devCost&&!adj.deferredTax&&!adj.deferredLiab&&!adj.retire&&!adj.taxReserve&&!adj.prepaid?
+              '<div style="font-size:11px;color:var(--text3);padding:6px 4px;">해당 항목 없음 (당기 발생분 기준)</div>':'')+
+            '<div style="font-size:10px;color:var(--ylw);padding:4px 4px 0;line-height:1.5;">'+
+            '⚠️ 자본금과적립금명세서(을) 미업로드 — 당기 조정금액 기준 (누적유보 미반영)</div>'
+          ))+
+          '<button class="btn-apply" onclick="downloadJSON(\''+yr+'\')">📥 평가앱 입력용 JSON 다운로드</button>'+
+        '</div>'+
+      '</div>';
+    }).join('')+
+  '</div>';
+}
+
+function downloadJSON(yr){
+  const d=calcSyncData(yr);
+  if(!d){toast('데이터 없음','w');return;}
+  const src=d.hasKL?d.kl:d.ta;
+  // 자본금과적립금명세서(을) 유무에 따라 출력 항목 분기
+  const klAdj = d.hasKL ? {
+    // 유보잔액 기준: 이연법인세 유보잔액 + 기타양유보만 (해설서 사전-2019-법령해석재산-0276)
+    '이연법인세자산(차감)': Math.round(src.deferredTax)||0,
+    '이연법인세부채(가산)': Math.round(src.deferredLiab)||0,
+    '기타양유보가산':        Math.round(src.otherAdd||0)||0,
+    // 아래 항목은 유보잔액 기반 제외 → 평가앱 STEP3에서 B/S 직접 입력
+    '개발비(차감)':          0,  // B/S 장부가액 직접 입력
+    '선급비용(차감)':        0,  // B/S 직접 확인
+    '퇴직금추계액(가산)':    0,  // 실제 추계액 직접 입력
+    '준비금(차감)':          0,  // B/S 직접 확인
+    '국고보조금(가산)':      0,  // B/S 자산차감 금액 직접 입력
+  } : {
+    // 세무조정계산서 기준 (유보명세서 없는 경우 — 당기 발생분만)
+    '개발비(차감)':         Math.round(src.devCost)||0,
+    '이연법인세자산(차감)': Math.round(src.deferredTax)||0,
+    '이연법인세부채(가산)': Math.round(src.deferredLiab)||0,
+    '퇴직금추계액(가산)':   Math.round(src.retire)||0,
+    '준비금(차감)':         Math.round(src.taxReserve)||0,
+    '선급비용(차감)':       Math.round(src.prepaid||0)||0,
+  };
+  const payload={
+    _meta:{source:'세무조정추출기',yr:YR_SHORT[yr],법인명:d.corpName,corpName:d.corpName,사업연도:d.year,year:d.year,generated:new Date().toISOString()},
+    순손익조정:{가산합계:Math.round(d.niAdd),차감합계:Math.round(d.niDec),순조정액:Math.round(d.niNet)},
+    순자산조정:klAdj,
+    기준:d.hasKL
+      ?'자본금과적립금명세서(을)_기말유보잔액 기준_이연법인세유보잔액만반영_개발비등은STEP3직접입력'
+      :'세무조정계산서_당기조정금액기준_유보명세서없음_누적유보미반영'
+  };
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='세무조정_'+(d.corpName||'법인')+'_'+(d.year||'')+'_'+YR_SHORT[yr].replace(' ','')+'.json';
+  a.click();
+  toast('JSON 다운로드 완료','s');
+}
+
+/* ══ 초기화 ══ */
+function resetAll(){
+  YEARS.forEach(yr=>{
+    ['ta'].forEach(z=>{
+      files[yr][z]=null;
+      const dz=$('dz-'+yr+'-'+z);if(dz)dz.className='dz';
+      const fn=$('fn-'+yr+'-'+z);if(fn){fn.textContent='';fn.classList.add('hidden');}
+      const fi=$('fi-'+yr+'-'+z);if(fi)fi.value='';
+    });
+    results[yr]=null;
+    const box=$('result-'+yr);if(box)box.style.display='none';
+  });
+  $('result-wrap').classList.remove('show');
+  $('file-count').textContent='0';
+  $('btn-run').disabled=true;
+  curFilter='all';
+  document.querySelectorAll('.fchip').forEach((e,i)=>e.classList.toggle('on',i===0));
+  const badge=$('sync-badge');if(badge)badge.style.display='none';
+  const sc=$('sync-container');if(sc)sc.innerHTML='<div class="empty-state"><div class="ico">📋</div><div>먼저 추출 탭에서 서류를 분석해주세요</div></div>';
+  toast('초기화 완료','i');
+}
+function showOverlay(msg,sub){$('overlay').classList.add('show');$('ov-msg').textContent=msg;$('ov-sub').textContent=sub;}
+function hideOverlay(){$('overlay').classList.remove('show');}
+
+
+document.addEventListener('DOMContentLoaded',function(){
+  const saved=localStorage.getItem('_ak_ext');
+  if(saved){const el=document.getElementById('ak');if(el)el.value=saved;}
+});
+</script>
+</body>
+</html>

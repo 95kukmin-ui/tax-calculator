@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>비상장주식 평가 | 상속증여세법 보충적 평가방법</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+:root{
+  --bg:#0d0f14;--bg2:#13161e;--bg3:#1a1e2a;--bg4:#222736;
+  --border:#2a3048;--border2:#343c58;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --acc:#4f8ef7;--acc2:#7c5cfc;
+  --grn:#22c55e;--ylw:#f59e0b;--red:#ef4444;--cyn:#06b6d4;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.6;}
+
+/* ── Header ── */
+header{background:linear-gradient(135deg,#0d1220,#111827);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:200;backdrop-filter:blur(12px);}
+.hico{width:38px;height:38px;background:linear-gradient(135deg,var(--acc),var(--acc2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 0 20px rgba(79,142,247,.3);flex-shrink:0;}
+header h1{font-size:16px;font-weight:700;}
+header p{font-size:11px;color:var(--text3);margin-top:1px;}
+.law-badge{background:rgba(79,142,247,.12);border:1px solid rgba(79,142,247,.3);color:var(--acc);font-size:11px;padding:4px 10px;border-radius:20px;font-weight:500;margin-left:auto;}
+
+/* ── Layout ── */
+.wrap{max-width:1160px;margin:0 auto;padding:20px;display:grid;grid-template-columns:272px 1fr;gap:18px;align-items:start;}
+.sidebar{position:sticky;top:78px;max-height:calc(100vh-94px);overflow-y:auto;display:flex;flex-direction:column;gap:14px;}
+.sidebar::-webkit-scrollbar{width:3px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border);}
+.main{min-width:0;}
+
+/* ── Company Panel ── */
+.cpanel{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.cp-head{padding:11px 14px;background:var(--bg3);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.cp-head h3{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--text3);text-transform:uppercase;}
+.btn-sv{background:rgba(79,142,247,.15);border:1px solid rgba(79,142,247,.3);color:var(--acc);font-size:11px;padding:5px 11px;border-radius:6px;cursor:pointer;font-weight:700;font-family:'Noto Sans KR',sans-serif;transition:all .2s;}
+.btn-sv:hover{background:rgba(79,142,247,.28);}
+.clist{max-height:190px;overflow-y:auto;}
+.clist::-webkit-scrollbar{width:3px;}
+.clist::-webkit-scrollbar-thumb{background:var(--border2);}
+.citem{display:flex;align-items:center;border-bottom:1px solid var(--border);}
+.citem:last-child{border-bottom:none;}
+.citem-info{flex:1;padding:9px 13px;cursor:pointer;transition:background .15s;min-width:0;}
+.citem-info:hover{background:var(--bg3);}
+.citem-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.citem-date{font-size:10px;color:var(--text3);margin-top:1px;}
+.citem-del{width:36px;height:38px;background:none;border:none;color:var(--text3);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:color .15s;flex-shrink:0;}
+.citem-del:hover{color:var(--red);}
+.clist-empty{padding:14px;font-size:12px;color:var(--text3);text-align:center;}
+
+/* ── Sidebar Nav ── */
+.nav-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.nav-ttl{padding:10px 14px;font-size:10px;font-weight:700;letter-spacing:1.2px;color:var(--text3);text-transform:uppercase;border-bottom:1px solid var(--border);background:var(--bg3);}
+.nitem{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border);transition:all .2s;color:var(--text2);font-size:13px;}
+.nitem:last-child{border-bottom:none;}
+.nitem:hover{background:var(--bg3);color:var(--text);}
+.nitem.on{background:rgba(79,142,247,.1);color:var(--acc);border-left:3px solid var(--acc);}
+.nnum{width:22px;height:22px;border-radius:6px;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace;flex-shrink:0;}
+.nitem.on .nnum{background:var(--acc);color:#fff;}
+
+/* ── Sidebar Preview ── */
+.preview{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:15px;}
+.preview h3{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--text3);text-transform:uppercase;margin-bottom:11px;}
+.pv-big{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:600;color:var(--acc);}
+.pv-lbl{font-size:11px;color:var(--text3);margin-top:3px;}
+.pv-rows{margin-top:11px;display:flex;flex-direction:column;gap:6px;}
+.pv-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;}
+.pv-row .k{color:var(--text3);}
+.pv-row .v{font-family:'JetBrains Mono',monospace;color:var(--text2);font-size:11px;}
+
+/* ── Section ── */
+.sec{background:var(--bg2);border:1px solid var(--border);border-radius:14px;margin-bottom:14px;overflow:hidden;}
+.sec-head{padding:13px 18px;border-bottom:1px solid var(--border);background:var(--bg3);display:flex;align-items:center;gap:10px;}
+.sec-head h2{font-size:14px;font-weight:700;}
+.sec-body{padding:18px;}
+.sbadge{font-size:10px;padding:3px 8px;border-radius:4px;font-weight:600;letter-spacing:.5px;background:rgba(6,182,212,.12);color:var(--cyn);border:1px solid rgba(6,182,212,.25);}
+.sbadge.ml{margin-left:auto;}
+
+/* ── Upload Section ── */
+.upsec{background:linear-gradient(135deg,#0f1525,#111a2e);border:1px solid rgba(124,92,252,.22);border-radius:14px;margin-bottom:14px;overflow:hidden;}
+.upsec-head{padding:13px 18px;border-bottom:1px solid rgba(124,92,252,.15);background:rgba(124,92,252,.06);display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;}
+.upsec-head h2{font-size:14px;font-weight:700;}
+.up-sub{font-size:11px;color:var(--text3);margin-left:6px;}
+.up-tog{margin-left:auto;font-size:12px;color:var(--text3);transition:transform .25s;}
+.upsec-body{padding:16px;}
+
+/* API Key Row */
+.akrow{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:10px 13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;}
+.akrow label{font-size:11px;font-weight:700;color:var(--text3);white-space:nowrap;}
+.akrow input{flex:1;background:var(--bg4);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--text);outline:none;min-width:0;}
+.akrow input:focus{border-color:var(--acc2);}
+.ak-note{font-size:10px;color:var(--text3);white-space:nowrap;}
+
+/* Drop Grid */
+.dgrid{display:flex;flex-direction:column;gap:12px;}
+.dgrid-is{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px;}
+.dgrid-bs-ta{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.dcard{background:var(--bg3);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.dcard-head{padding:9px 13px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:7px;}
+.dcard-head .ttl{font-size:12px;font-weight:700;}
+.dcard-head .ref{font-size:10px;color:var(--text3);margin-left:auto;}
+.dz{margin:11px;padding:16px 10px;text-align:center;border:2px dashed var(--border);border-radius:8px;cursor:pointer;transition:all .2s;background:var(--bg4);min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;}
+.dz:hover{border-color:var(--acc2);background:rgba(124,92,252,.05);}
+.dz.drag-over{border-color:var(--acc);background:rgba(79,142,247,.08);transform:scale(1.01);}
+.dz.loading{border-color:var(--ylw);background:rgba(245,158,11,.05);border-style:solid;}
+.dz.done{border-color:var(--grn);background:rgba(34,197,94,.05);border-style:solid;}
+.dz.err{border-color:var(--red);background:rgba(239,68,68,.05);border-style:solid;}
+.dz-ico{font-size:20px;}
+.dz-txt{font-size:11px;color:var(--text3);line-height:1.5;}
+.dz-txt strong{display:block;font-size:12px;color:var(--text2);margin-bottom:2px;}
+.dz-fname{font-size:10px;color:var(--grn);font-weight:600;margin-top:3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.spin{display:inline-block;width:20px;height:20px;border:2px solid rgba(245,158,11,.25);border-top-color:var(--ylw);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.xres{margin:0 11px 11px;background:var(--bg4);border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+.xres-head{padding:7px 11px;background:rgba(34,197,94,.08);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.xres-head span{font-size:11px;font-weight:700;color:var(--grn);}
+.xres-body{padding:7px 11px;}
+.xrow{display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-size:11px;border-bottom:1px solid rgba(42,48,72,.45);}
+.xrow:last-child{border-bottom:none;}
+.xrow .k{color:var(--text3);}
+.xrow .v{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--text);font-size:11px;}
+.xerr{margin:0 11px 11px;padding:8px 11px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:8px;font-size:11px;color:var(--red);}
+.btn-apply{background:var(--grn);color:#fff;border:none;border-radius:5px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Noto Sans KR',sans-serif;;transition:background .2s,color .2s;}
+.btn-apply:hover{opacity:.82;}
+
+/* ── Form ── */
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.fgrid.c3{grid-template-columns:1fr 1fr 1fr;}
+.fgrid.c1{grid-template-columns:1fr;}
+.field{display:flex;flex-direction:column;gap:5px;}
+label{font-size:12px;font-weight:600;color:var(--text2);display:flex;align-items:center;gap:5px;}
+.lr{font-size:10px;color:var(--text3);font-weight:400;}
+input[type="text"],input[type="number"],select{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-size:13px;font-family:'Noto Sans KR',sans-serif;width:100%;transition:border-color .2s;outline:none;}
+input[type="number"]{font-family:'JetBrains Mono',monospace;}
+input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(79,142,247,.12);}
+.iwrap{position:relative;}
+.iunit{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--text3);pointer-events:none;}
+input.hu{padding-right:34px;}
+.hint{font-size:11px;color:var(--text2);line-height:1.6;}
+.hint.info{background:rgba(79,142,247,.07);border:1px solid rgba(79,142,247,.15);border-radius:6px;padding:8px 12px;}
+.hint.warn{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);border-radius:6px;padding:8px 12px;color:#d97706;}
+.rgrp{display:flex;flex-wrap:wrap;gap:7px;}
+.rbtn{cursor:pointer;}
+.rbtn input{display:none;}
+.rbtn span{display:block;padding:6px 13px;border:1px solid var(--border);border-radius:7px;font-size:12px;font-weight:500;color:var(--text2);transition:all .15s;background:var(--bg3);}
+.rbtn input:checked+span{border-color:var(--acc);background:rgba(79,142,247,.1);color:var(--acc);}
+.divider{border:none;border-top:1px solid var(--border);margin:16px 0;}
+
+/* Year Table */
+.ytbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;}
+.ytbl th{background:var(--bg3);padding:8px 12px;font-size:11px;font-weight:600;color:var(--text2);text-align:left;border-bottom:1px solid var(--border);}
+.ytbl th:not(:first-child){text-align:right;}
+.ytbl td{padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.ytbl tr:last-child td{border-bottom:none;}
+.ytbl td:not(:first-child){text-align:right;}
+.ylbl strong{font-weight:600;font-size:13px;display:block;}
+.ylbl small{font-size:10px;color:var(--text3);}
+.wbadge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace;}
+.w3{background:rgba(79,142,247,.15);color:var(--acc);}
+.w2{background:rgba(124,92,252,.15);color:var(--acc2);}
+.w1{background:rgba(100,116,139,.15);color:var(--text2);}
+.ytbl input[type="number"]{background:var(--bg4);border:1px solid var(--border);border-radius:6px;padding:6px 10px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:12px;width:155px;}
+
+/* Calc Box */
+.cbox{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:13px;margin-top:13px;}
+.cbox h4{font-size:11px;font-weight:700;color:var(--text2);margin-bottom:9px;}
+.crow{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:12px;border-bottom:1px solid rgba(42,48,72,.55);}
+.crow:last-child{border-bottom:none;}
+.crow .ck{color:var(--text3);}
+.crow .cv{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--text);}
+.ni-tbl{width:100%;border-collapse:separate;border-spacing:0;}
+.ni-tbl th{background:var(--bg3);padding:9px 12px;font-size:11px;font-weight:700;color:var(--text2);text-align:left;border-bottom:2px solid var(--border2);white-space:nowrap;vertical-align:middle;}
+.ni-tbl td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top;}
+.ni-tbl tr:last-child td{border-bottom:none;}
+.ni-tbl td:nth-child(1){width:140px;white-space:nowrap;}
+.ni-tbl td:nth-child(2){width:56px;text-align:center;}
+.ni-tbl td:nth-child(3){min-width:200px;}
+.ni-tbl td:nth-child(4){min-width:160px;}
+.ni-tbl td:nth-child(5){width:100px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--acc);}
+.ni-tbl input{width:100%;background:var(--bg4);border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-size:13px;font-family:'JetBrains Mono',monospace;color:var(--text);outline:none;box-sizing:border-box;}
+.ni-tbl input:focus{border-color:var(--acc);}
+.ni-hint{font-size:10px;color:var(--grn);margin-top:4px;padding:4px 8px;background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.15);border-radius:5px;line-height:1.5;}
+.wt-badge{display:inline-flex;align-items:center;justify-content:center;width:36px;height:28px;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.2);border-radius:6px;font-size:13px;font-weight:700;color:var(--acc);}
+.crow.tot{margin-top:4px;padding-top:8px;border-top:1px solid var(--border2)!important;}
+.crow.tot .ck{color:var(--text2);}
+.crow.tot .cv{color:var(--acc);font-size:14px;}
+
+/* Result */
+.rsec{background:linear-gradient(135deg,#0f1625,#131b2e);border:1px solid rgba(79,142,247,.2);border-radius:14px;overflow:hidden;margin-bottom:14px;}
+.rsec-head{background:rgba(79,142,247,.08);border-bottom:1px solid rgba(79,142,247,.2);padding:13px 18px;display:flex;align-items:center;gap:10px;}
+.rsec-head h2{font-size:14px;font-weight:700;color:var(--acc);}
+.rsec-body{padding:20px;}
+.fvbox{text-align:center;padding:22px;background:rgba(79,142,247,.06);border:1px solid rgba(79,142,247,.15);border-radius:12px;margin-bottom:18px;}
+.fv-lbl{font-size:12px;color:var(--text3);margin-bottom:5px;}
+.fv-amt{font-family:'JetBrains Mono',monospace;font-size:32px;font-weight:700;color:var(--acc);letter-spacing:-1px;line-height:1.2;}
+.fv-unit{font-size:15px;color:var(--text2);margin-left:4px;font-weight:400;}
+.fv-sub{font-size:11px;color:var(--text3);margin-top:6px;}
+.steps{display:flex;flex-direction:column;gap:10px;}
+.step{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:13px 15px;}
+.step-head{display:flex;align-items:center;gap:9px;margin-bottom:9px;}
+.snum{width:24px;height:24px;border-radius:6px;background:var(--acc);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.stitle{font-size:13px;font-weight:700;}
+.slaw{margin-left:auto;font-size:10px;color:var(--text3);}
+.srows{display:flex;flex-direction:column;gap:3px;}
+.srow{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:12px;border-bottom:1px solid rgba(42,48,72,.45);}
+.srow:last-child{border-bottom:none;}
+.srow .k{color:var(--text3);}
+.srow .v{font-family:'JetBrains Mono',monospace;font-weight:600;}
+.srow.res{margin-top:4px;padding-top:7px;border-top:1px solid var(--border2)!important;font-size:13px;font-weight:700;}
+.srow.res .k{color:var(--text2);}
+.srow.res .v{color:var(--grn);font-size:14px;}
+.hbox{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2);border-radius:7px;padding:7px 11px;margin-top:8px;font-size:12px;color:var(--grn);}
+.wbox{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:7px;padding:7px 11px;margin-top:8px;font-size:12px;color:var(--ylw);}
+
+/* Buttons */
+.btn-row{display:flex;gap:9px;justify-content:flex-end;margin-top:18px;}
+.btn{padding:9px 19px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;border:none;transition:all .2s;font-family:'Noto Sans KR',sans-serif;}
+.btn-pri{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;box-shadow:0 4px 14px rgba(79,142,247,.3);}
+.btn-pri:hover{transform:translateY(-1px);}
+.btn-out{background:transparent;border:1px solid var(--border2);color:var(--text2);}
+.btn-out:hover{border-color:var(--acc);color:var(--acc);}
+.btn-prn{background:rgba(6,182,212,.1);border:1px solid rgba(6,182,212,.25);color:var(--cyn);}
+
+/* Chip */
+.chip{display:inline-flex;align-items:center;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:600;}
+.cb{background:rgba(79,142,247,.12);color:var(--acc);}
+.cp{background:rgba(124,92,252,.12);color:var(--acc2);}
+.cg{background:rgba(34,197,94,.12);color:var(--grn);}
+
+/* Toast */
+#tw{position:fixed;top:76px;right:18px;z-index:9999;display:flex;flex-direction:column;gap:7px;pointer-events:none;}
+.toast{padding:10px 15px;border-radius:10px;font-size:12px;font-weight:600;opacity:0;transform:translateX(14px);transition:all .28s;max-width:280px;}
+.toast.show{opacity:1;transform:translateX(0);}
+.ts{background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.3);color:var(--grn);}
+.tw{background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.3);color:var(--ylw);}
+.te{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:var(--red);}
+.ti{background:rgba(79,142,247,.15);border:1px solid rgba(79,142,247,.3);color:var(--acc);}
+
+.hidden{display:none!important;}
+
+/* ── 세무조정 섹션 ── */
+.adj-toggle{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;background:var(--bg4);border:1px solid var(--border);border-radius:8px;cursor:pointer;margin-top:12px;user-select:none;transition:border-color .2s;}
+.adj-toggle:hover{border-color:var(--border2);}
+.adj-toggle h4{font-size:12px;font-weight:700;color:var(--text2);display:flex;align-items:center;gap:7px;}
+.adj-toggle .adj-tog{font-size:11px;color:var(--text3);transition:transform .2s;}
+.adj-body{background:var(--bg4);border:1px solid var(--border);border-top:none;border-radius:0 0 8px 8px;padding:14px;margin-top:-1px;}
+.adj-group{margin-bottom:14px;}
+.adj-group:last-child{margin-bottom:0;}
+.adj-group-ttl{font-size:10px;font-weight:700;letter-spacing:1.2px;color:var(--text3);text-transform:uppercase;margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--border);}
+.adj-row{display:grid;grid-template-columns:18px 1fr 168px;align-items:center;gap:8px;margin-bottom:8px;}
+.adj-row label{font-size:11px;font-weight:600;color:var(--text2);line-height:1.45;word-break:keep-all;}
+.adj-row .law{font-size:10px;color:var(--text3);font-weight:400;}
+.adj-row input[type="number"]{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--text);width:100%;text-align:right;outline:none;transition:border-color .2s;}
+.adj-row input:focus{border-color:var(--acc);}
+.adj-sign{font-size:14px;font-weight:700;text-align:center;justify-self:center;}
+.adj-sign.plus{color:var(--grn);}
+.adj-sign.minus{color:var(--red);}
+.adj-sum{display:flex;justify-content:space-between;align-items:center;padding:8px 13px;background:rgba(79,142,247,.06);border:1px solid rgba(79,142,247,.15);border-radius:7px;margin-top:12px;font-size:12px;}
+.adj-sum .k{color:var(--text3);}
+.adj-sum .v{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;color:var(--acc);}
+
+
+/* ── 중소기업 판단 ── */
+.sme-box{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:12px;}
+.sme-box h4{font-size:11px;font-weight:700;color:var(--text2);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.sme-result{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;margin-top:10px;}
+.sme-ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.25);color:var(--grn);}
+.sme-no{background:rgba(100,116,139,.12);border:1px solid rgba(100,116,139,.25);color:var(--text2);}
+.sme-mid{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.25);color:var(--ylw);}
+.sme-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:4px 0;border-bottom:1px solid rgba(42,48,72,.45);}
+.sme-row:last-child{border-bottom:none;}
+.sme-row .k{color:var(--text3);}
+.sme-row .v{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:11px;}
+
+/* ── 할증평가 면제사유 체크박스 ── */
+.exempt-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;}
+.ex-item{display:flex;align-items:flex-start;gap:7px;padding:7px 10px;background:var(--bg4);border:1px solid var(--border);border-radius:7px;cursor:pointer;transition:border-color .15s;}
+.ex-item:hover{border-color:var(--border2);}
+.ex-item input[type="checkbox"]{width:14px;height:14px;accent-color:var(--acc);flex-shrink:0;margin-top:2px;cursor:pointer;}
+.ex-item label{font-size:11px;color:var(--text2);line-height:1.4;cursor:pointer;}
+.ex-item.checked{border-color:var(--acc);background:rgba(79,142,247,.06);}
+.ex-item label .law{color:var(--text3);font-size:10px;display:block;}
+
+/* ── 할증 결과 박스 ── */
+.hal-res{background:linear-gradient(135deg,rgba(124,92,252,.08),rgba(79,142,247,.08));border:1px solid rgba(124,92,252,.25);border-radius:10px;padding:14px;margin-top:12px;}
+.hal-res h4{font-size:11px;font-weight:700;color:var(--acc2);margin-bottom:9px;}
+.hal-big{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700;color:var(--acc2);}
+.hal-rate{display:inline-block;padding:3px 9px;border-radius:5px;font-size:12px;font-weight:700;background:rgba(124,92,252,.15);color:var(--acc2);margin-left:6px;vertical-align:middle;}
+.hal-exempt{display:inline-block;padding:3px 9px;border-radius:5px;font-size:12px;font-weight:700;background:rgba(34,197,94,.12);color:var(--grn);}
+
+@media print{header,button,.sidebar,.upsec,.btn-row{display:none!important;}.wrap{grid-template-columns:1fr!important;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hico">📊</div>
+  <div>
+    <h1>비상장주식 평가 계산기</h1>
+    <p>상속증여세법 보충적 평가방법 (§54 · 시행령 §54~§57)</p>
+  </div>
+  <span class="law-badge">현행 법령 기준</span>
+</header>
+
+<div id="tw"></div>
+
+<div class="wrap">
+
+  <!-- ══ SIDEBAR ══ -->
+  <div class="sidebar">
+
+    <!-- 저장된 법인 -->
+    <div class="cpanel">
+      <div class="cp-head">
+        <h3>💼 저장된 법인</h3>
+        <button class="btn-sv" onclick="saveCo()">💾 현재 저장</button>
+      </div>
+      <div class="clist" id="clist">
+        <div class="clist-empty">저장된 법인이 없습니다</div>
+      </div>
+    </div>
+
+    <!-- Nav -->
+    <div class="nav-wrap">
+      <div class="nav-ttl">평가 단계</div>
+      <div class="nitem on"  onclick="go('s1',0)"><div class="nnum">1</div><span>기본정보</span></div>
+      <div class="nitem"     onclick="go('s2',1)"><div class="nnum">2</div><span>순손익가치</span></div>
+      <div class="nitem"     onclick="go('s3',2)"><div class="nnum">3</div><span>순자산가치</span></div>
+      <div class="nitem"     onclick="go('s4',3)"><div class="nnum">4</div><span>평가결과</span></div>
+      <div class="nitem"     onclick="go('s5',4)"><div class="nnum">5</div><span>최대주주 할증</span></div>
+    </div>
+
+    <!-- Preview -->
+    <div class="preview">
+      <h3>현재 계산 결과</h3>
+      <div class="pv-big" id="pv-fin">—</div>
+      <div class="pv-lbl">1주당 평가액</div>
+      <div class="pv-rows">
+        <div class="pv-row"><span class="k">순손익가치</span><span class="v" id="pv-i">—</span></div>
+        <div class="pv-row"><span class="k">순자산가치</span><span class="v" id="pv-a">—</span></div>
+        <div class="pv-row"><span class="k">가중평균</span><span class="v" id="pv-w">—</span></div>
+        <div class="pv-row"><span class="k">80% 하한</span><span class="v" id="pv-8">—</span></div>
+        <div class="pv-row" style="border-top:1px solid var(--border);margin-top:4px;padding-top:6px;"><span class="k" style="color:var(--acc2);">할증 후 최종</span><span class="v" id="pv-hal" style="color:var(--acc2);">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MAIN ══ -->
+  <div class="main">
+
+    <!-- ── 재무제표 자동입력 ── -->
+    <div class="upsec">
+      <div class="upsec-head" onclick="togUp()">
+        <span class="chip cp">AI 자동입력</span>
+        <h2>재무제표 드래그 업로드</h2>
+        <span class="up-sub">PDF · 이미지를 드래그하면 AI가 수치를 자동으로 추출합니다</span>
+        <span class="up-tog" id="up-tog">▼</span>
+      </div>
+      <div id="up-body" class="upsec-body">
+
+        <!-- API Key -->
+        <div class="akrow">
+          <label>🔑 API Key</label>
+          <input type="password" id="ak-inp" placeholder="sk-ant-api03-… (Claude.ai에서 실행 시 불필요)" oninput="localStorage.setItem('_ak',this.value)">
+          <span class="ak-note">로컬 실행 시에만 입력</span>
+        </div>
+
+        <!-- 3 Drop Zones -->
+        <div class="dgrid">
+
+          <!-- 재무상태표 + 자본금과적립금명세서(을) -->
+          <div class="dcard" style="grid-column:1/-1;">
+            <div class="dcard-head">
+              <span>🏦</span><span class="ttl">재무상태표</span><span class="ref">시행령 §55</span>
+              <span style="margin-left:16px;width:1px;height:14px;background:var(--border);display:inline-block;"></span>
+              <span style="margin-left:8px;">📑</span><span class="ttl" style="color:var(--cyn);">자본금과적립금조정명세서(을)</span>
+              <span class="ref" style="color:var(--text3);">STEP3 순자산 유보 반영</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 11px 11px;">
+
+              <!-- 재무상태표 -->
+              <div>
+                <div style="font-size:10px;font-weight:700;color:var(--acc);padding:8px 2px 5px;letter-spacing:.5px;">재무상태표</div>
+                <div class="dz" id="dz-bs" style="min-height:88px;"
+                  ondragover="dzO(event,'bs')" ondragleave="dzL('bs')" ondrop="dzD(event,'bs')"
+                  onclick="document.getElementById('fi-bs').click()">
+                  <input type="file" id="fi-bs" style="display:none" accept=".pdf,.png,.jpg,.jpeg"
+                    onchange="procFile(this.files[0],'bs')">
+                  <div class="dz-ico">📄</div>
+                  <div class="dz-txt"><strong>드래그하거나 클릭</strong>자산총계 · 부채총계 추출<br>PDF, PNG, JPG</div>
+                  <div class="dz-fname hidden" id="fn-bs"></div>
+                </div>
+                <div id="xr-bs"></div>
+              </div>
+
+              <!-- 자본금과적립금조정명세서(을) -->
+              <div>
+                <div style="font-size:10px;font-weight:700;color:var(--cyn);padding:8px 2px 5px;letter-spacing:.5px;">
+                  자본금과적립금조정명세서(을)
+                  <span style="font-weight:400;color:var(--text3);font-size:9px;"> — 이연법인세유보·기타양유보 → STEP3 자동 반영</span>
+                </div>
+                <div class="dz" id="dz-kl" style="min-height:88px;"
+                  ondragover="dzO(event,'kl')" ondragleave="dzL('kl')" ondrop="dzD(event,'kl')"
+                  onclick="document.getElementById('fi-kl').click()">
+                  <input type="file" id="fi-kl" style="display:none" accept=".pdf,.png,.jpg,.jpeg"
+                    onchange="procFile(this.files[0],'kl')">
+                  <div class="dz-ico">📑</div>
+                  <div class="dz-txt"><strong>드래그하거나 클릭</strong>유보잔액 기말잔액 기준<br>
+                    <span style="font-size:9px;color:var(--acc2);">※ 개발비·준비금·퇴직금 유보는 제외 (해설서 기준)</span>
+                  </div>
+                  <div class="dz-fname hidden" id="fn-kl"></div>
+                </div>
+                <div id="xr-kl"></div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 법인세 과세표준신고서 (3개년 개별 업로드) -->
+          <div class="dcard">
+            <div class="dcard-head">
+              <span>📋</span><span class="ttl">법인세 과세표준신고서</span><span class="ref">시행령 §56 · 각사업연도소득금액</span>
+              <span style="margin-left:auto;font-size:10px;color:var(--text3);">각사업연도소득금액 자동추출 — 연도별로 각각 올리거나 합본 1개를 직전1년에 업로드</span>
+            </div>
+            <div class="dgrid-is" style="margin:0 11px 11px;">
+
+              <!-- 직전 1년 -->
+              <div style="display:flex;flex-direction:column;gap:0;">
+                <div style="padding:5px 2px;font-size:11px;font-weight:700;color:var(--acc);">직전 1년 <span style="color:var(--text3);font-weight:400;">(가중치 ×3)</span></div>
+                <div class="dz" id="dz-is1"
+                  ondragover="dzO(event,'is1')" ondragleave="dzL('is1')" ondrop="dzD(event,'is1')"
+                  onclick="document.getElementById('fi-is1').click()" style="min-height:80px;">
+                  <input type="file" id="fi-is1" style="display:none" accept=".pdf,.png,.jpg,.jpeg"
+                    onchange="procFile(this.files[0],'is1')">
+                  <div class="dz-ico" style="font-size:16px;">📋</div>
+                  <div class="dz-txt"><strong>드래그·클릭</strong>각사업연도소득금액 추출<br><span style="font-size:9px;color:var(--acc);">법인세 과세표준신고서</span></div>
+                  <div class="dz-fname hidden" id="fn-is1"></div>
+                </div>
+                <div id="xr-is1"></div>
+              </div>
+
+              <!-- 직전 2년 -->
+              <div style="display:flex;flex-direction:column;gap:0;">
+                <div style="padding:5px 2px;font-size:11px;font-weight:700;color:var(--acc2);">직전 2년 <span style="color:var(--text3);font-weight:400;">(가중치 ×2)</span></div>
+                <div class="dz" id="dz-is2"
+                  ondragover="dzO(event,'is2')" ondragleave="dzL('is2')" ondrop="dzD(event,'is2')"
+                  onclick="document.getElementById('fi-is2').click()" style="min-height:80px;">
+                  <input type="file" id="fi-is2" style="display:none" accept=".pdf,.png,.jpg,.jpeg"
+                    onchange="procFile(this.files[0],'is2')">
+                  <div class="dz-ico" style="font-size:16px;">📋</div>
+                  <div class="dz-txt"><strong>드래그·클릭</strong>각사업연도소득금액 추출<br><span style="font-size:9px;color:var(--acc);">법인세 과세표준신고서</span></div>
+                  <div class="dz-fname hidden" id="fn-is2"></div>
+                </div>
+                <div id="xr-is2"></div>
+              </div>
+
+              <!-- 직전 3년 -->
+              <div style="display:flex;flex-direction:column;gap:0;">
+                <div style="padding:5px 2px;font-size:11px;font-weight:700;color:var(--text2);">직전 3년 <span style="color:var(--text3);font-weight:400;">(가중치 ×1)</span></div>
+                <div class="dz" id="dz-is3"
+                  ondragover="dzO(event,'is3')" ondragleave="dzL('is3')" ondrop="dzD(event,'is3')"
+                  onclick="document.getElementById('fi-is3').click()" style="min-height:80px;">
+                  <input type="file" id="fi-is3" style="display:none" accept=".pdf,.png,.jpg,.jpeg"
+                    onchange="procFile(this.files[0],'is3')">
+                  <div class="dz-ico" style="font-size:16px;">📋</div>
+                  <div class="dz-txt"><strong>드래그·클릭</strong>각사업연도소득금액 추출<br><span style="font-size:9px;color:var(--acc);">법인세 과세표준신고서</span></div>
+                  <div class="dz-fname hidden" id="fn-is3"></div>
+                </div>
+                <div id="xr-is3"></div>
+              </div>
+
+            </div><!-- /dgrid-is -->
+          </div>
+
+          <!-- 세무조정 JSON 불러오기 -->
+          <div style="grid-column:1/-1;">
+            <div style="background:var(--bg4);border:1px solid rgba(124,92,252,.25);border-radius:9px;overflow:hidden;">
+
+              <!-- 헤더 -->
+              <div style="padding:9px 16px;border-bottom:1px solid rgba(124,92,252,.15);background:rgba(124,92,252,.06);display:flex;align-items:center;gap:8px;">
+                <span style="font-size:13px;font-weight:700;color:var(--acc2);">🧾 세무조정추출기 연동</span>
+                <span style="font-size:10px;color:var(--text3);">추출기에서 다운로드한 JSON을 연도별로 불러오면 순손익가치·순자산가치 항목이 자동 반영됩니다</span>
+                <button onclick="applyAllJSON()" id="btn-all-json"
+                  style="margin-left:auto;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;border:none;border-radius:7px;padding:7px 16px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;opacity:.35;"
+                  disabled>⚡ 전체 일괄 적용</button>
+              </div>
+
+              <!-- 연도별 카드 -->
+              <div style="padding:12px 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+
+                <!-- 직전 1년 -->
+                <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;overflow:hidden;">
+                  <div style="padding:7px 12px;background:rgba(79,142,247,.07);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+                    <span style="font-size:11px;font-weight:700;color:var(--acc);">직전 1년 <span style="color:var(--text3);font-weight:400;">(×3)</span></span>
+                    <span id="json-dot-1" style="width:7px;height:7px;border-radius:50%;background:var(--text3);display:inline-block;"></span>
+                  </div>
+                  <div style="padding:9px 12px;">
+                    <div id="json-status-1" style="font-size:10px;color:var(--text3);min-height:28px;margin-bottom:7px;line-height:1.5;">미로드</div>
+                    <label style="display:flex;align-items:center;justify-content:center;gap:5px;background:var(--bg4);border:1px solid var(--border);border-radius:6px;padding:6px;cursor:pointer;font-size:11px;font-weight:600;color:var(--text2);margin-bottom:6px;">
+                      <input type="file" id="json-file-1" accept=".json" style="display:none" onchange="loadYrJSON(this,1)">
+                      📂 JSON 선택
+                    </label>
+                    <button onclick="applyYrJSON(1)" id="btn-json-1" disabled
+                      style="width:100%;background:var(--grn);color:#fff;border:none;border-radius:6px;padding:6px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;opacity:.35;">
+                      ↩ ni1 반영
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 직전 2년 -->
+                <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;overflow:hidden;">
+                  <div style="padding:7px 12px;background:rgba(124,92,252,.07);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+                    <span style="font-size:11px;font-weight:700;color:var(--acc2);">직전 2년 <span style="color:var(--text3);font-weight:400;">(×2)</span></span>
+                    <span id="json-dot-2" style="width:7px;height:7px;border-radius:50%;background:var(--text3);display:inline-block;"></span>
+                  </div>
+                  <div style="padding:9px 12px;">
+                    <div id="json-status-2" style="font-size:10px;color:var(--text3);min-height:28px;margin-bottom:7px;line-height:1.5;">미로드</div>
+                    <label style="display:flex;align-items:center;justify-content:center;gap:5px;background:var(--bg4);border:1px solid var(--border);border-radius:6px;padding:6px;cursor:pointer;font-size:11px;font-weight:600;color:var(--text2);margin-bottom:6px;">
+                      <input type="file" id="json-file-2" accept=".json" style="display:none" onchange="loadYrJSON(this,2)">
+                      📂 JSON 선택
+                    </label>
+                    <button onclick="applyYrJSON(2)" id="btn-json-2" disabled
+                      style="width:100%;background:var(--grn);color:#fff;border:none;border-radius:6px;padding:6px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;opacity:.35;">
+                      ↩ ni2 반영
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 직전 3년 -->
+                <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;overflow:hidden;">
+                  <div style="padding:7px 12px;background:rgba(100,116,139,.07);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+                    <span style="font-size:11px;font-weight:700;color:var(--text2);">직전 3년 <span style="color:var(--text3);font-weight:400;">(×1)</span></span>
+                    <span id="json-dot-3" style="width:7px;height:7px;border-radius:50%;background:var(--text3);display:inline-block;"></span>
+                  </div>
+                  <div style="padding:9px 12px;">
+                    <div id="json-status-3" style="font-size:10px;color:var(--text3);min-height:28px;margin-bottom:7px;line-height:1.5;">미로드</div>
+                    <label style="display:flex;align-items:center;justify-content:center;gap:5px;background:var(--bg4);border:1px solid var(--border);border-radius:6px;padding:6px;cursor:pointer;font-size:11px;font-weight:600;color:var(--text2);margin-bottom:6px;">
+                      <input type="file" id="json-file-3" accept=".json" style="display:none" onchange="loadYrJSON(this,3)">
+                      📂 JSON 선택
+                    </label>
+                    <button onclick="applyYrJSON(3)" id="btn-json-3" disabled
+                      style="width:100%;background:var(--grn);color:#fff;border:none;border-radius:6px;padding:6px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;opacity:.35;">
+                      ↩ ni3 반영
+                    </button>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- STEP3 + 전체 일괄 적용 바 -->
+              <div style="padding:9px 16px 12px;display:flex;align-items:center;gap:10px;border-top:1px solid var(--border);">
+                <div id="json-step3-status" style="flex:1;font-size:11px;color:var(--text3);">
+                  직전1년 JSON 로드 후 STEP3 순자산 세무조정을 일괄 적용할 수 있습니다
+                </div>
+                <button onclick="applyStep3JSON()" id="btn-step3-json" disabled
+                  style="background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:none;border-radius:7px;padding:7px 14px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;opacity:.35;white-space:nowrap;">
+                  ↩ STEP3 세무조정 적용
+                </button>
+              </div>
+
+            </div>
+          </div>
+        </div><!-- /dgrid -->
+      </div><!-- /upsec-body -->
+    </div><!-- /upsec -->
+
+    <!-- ── STEP 1: 기본정보 ── -->
+    <div class="sec" id="s1">
+      <div class="sec-head"><span class="chip ca">STEP 1</span><h2>기본정보</h2><span class="sbadge ml">상증세법 §54</span></div>
+      <div class="sec-body">
+        <div class="fgrid">
+          <div class="field"><label>법인명</label><input type="text" id="corpName" placeholder="주식회사 ○○" oninput="calc()"></div>
+          <div class="field"><label>평가기준일 <span class="lr">(상증세법 §60①)</span></label><input type="text" id="baseDate" placeholder="2024.12.31" oninput="calc()"></div>
+        </div>
+        <div class="fgrid">
+          <div class="field"><label>발행주식총수 <span class="lr">(주)</span></label><div class="iwrap"><input type="text" id="totalSh" placeholder="0" oninput="fmtNum(this);calc()" inputmode="numeric"><span class="iunit">주</span></div></div>
+          <div class="field"><label>자기주식 수 <span class="lr">(주)</span></label><div class="iwrap"><input type="text" id="treasSh" placeholder="0" oninput="fmtNum(this);calc()" inputmode="numeric"><span class="iunit">주</span></div></div>
+        </div>
+        <div class="field" style="margin-top:10px;"><label>법인 유형 <span class="lr">(시행령 §54①②)</span></label>
+          <div class="rgrp">
+            <label class="rbtn"><input type="radio" name="ctype" value="general" checked onchange="onType()"><span>일반법인</span></label>
+            <label class="rbtn"><input type="radio" name="ctype" value="realestate" onchange="onType()"><span>부동산과다법인</span></label>
+            <label class="rbtn"><input type="radio" name="ctype" value="assetonly" onchange="onType()"><span>순자산가치만 평가</span></label>
+          </div>
+        </div>
+        <div class="hint info" id="type-hint" style="margin-top:8px;"><strong>일반법인</strong>: 순손익가치 × 3 + 순자산가치 × 2의 5분의 1 (시행령 §54①1호)</div>
+      </div>
+    </div>
+
+    <!-- ── STEP 2: 순손익가치 ── -->
+    <div class="sec" id="s2">
+      <div class="sec-head"><span class="chip cb">STEP 2</span><h2>1주당 순손익가치</h2><span class="sbadge ml">시행령 §56</span></div>
+      <div class="sec-body" id="incBody">
+        <div class="hint info" style="margin-bottom:12px;">최근 3년간 순손익액의 가중평균액 ÷ 환원율(10%) = 1주당 순손익가치</div>
+        <table class="ni-tbl">
+          <colgroup>
+            <col style="width:140px"><col style="width:56px">
+            <col><col style="width:180px"><col style="width:110px">
+          </colgroup>
+          <thead><tr>
+            <th>사업연도</th>
+            <th style="text-align:center;">가중치</th>
+            <th>각사업연도소득금액 (원) <span style="font-size:9px;font-weight:400;color:var(--text3);">§56 · 법인세과세표준신고서</span></th>
+            <th>발행주식수 (주)</th>
+            <th style="text-align:right;">1주당 순손익액</th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>직전 1년</strong><br><small style="color:var(--text3);">평가기준일 직전 사업연도</small></td>
+              <td style="text-align:center;"><span class="wt-badge">× 3</span></td>
+              <td><input type="text" id="ni1" placeholder="0" oninput="fmtNum(this);calc()" inputmode="numeric"><div id="ni-hint-1"></div></td>
+              <td><input type="text" id="sh1" placeholder="생략 시 발행주식수 적용" oninput="fmtNum(this);calc()" inputmode="numeric"></td>
+              <td style="text-align:right;" class="cv" id="ep1">—</td>
+            </tr>
+            <tr>
+              <td><strong>직전 2년</strong><br><small style="color:var(--text3);">2사업연도 전</small></td>
+              <td style="text-align:center;"><span class="wt-badge">× 2</span></td>
+              <td><input type="text" id="ni2" placeholder="0" oninput="fmtNum(this);calc()" inputmode="numeric"><div id="ni-hint-2"></div></td>
+              <td><input type="text" id="sh2" placeholder="생략 시 발행주식수 적용" oninput="fmtNum(this);calc()" inputmode="numeric"></td>
+              <td style="text-align:right;" class="cv" id="ep2">—</td>
+            </tr>
+            <tr>
+              <td><strong>직전 3년</strong><br><small style="color:var(--text3);">3사업연도 전</small></td>
+              <td style="text-align:center;"><span class="wt-badge">× 1</span></td>
+              <td><input type="text" id="ni3" placeholder="0" oninput="fmtNum(this);calc()" inputmode="numeric"><div id="ni-hint-3"></div></td>
+              <td><input type="text" id="sh3" placeholder="생략 시 발행주식수 적용" oninput="fmtNum(this);calc()" inputmode="numeric"></td>
+              <td style="text-align:right;" class="cv" id="ep3">—</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="cbox" style="margin-top:12px;">
+          <h4>순손익가치 계산 내역</h4>
+          <div class="crow"><span class="ck">1주당 순손익액 가중평균</span><span class="cv" id="wAvg">—</span></div>
+          <div class="crow tot"><span class="ck">1주당 순손익가치 (÷10%)</span><span class="cv" id="incVal">—</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STEP 3: 순자산가치 ── -->
+    <div class="sec" id="s3">
+      <div class="sec-head"><span class="chip cg">STEP 3</span><h2>1주당 순자산가치</h2><span class="sbadge ml">시행령 §55</span></div>
+      <div class="sec-body">
+        <div class="hint info" style="margin-bottom:14px;">(B/S 자산총계 ± 세무조정) − (B/S 부채총계 ± 세무조정) ÷ 발행주식총수 = 1주당 순자산가치 (시행령 §55)</div>
+        <div class="fgrid">
+          <div class="field"><label>B/S 자산총계 <span class="lr">(재무상태표상 장부가액, 원)</span></label><div class="iwrap"><input type="text" id="totAssets" placeholder="0" oninput="fmtNum(this);calc()" inputmode="numeric" class="hu"><span class="iunit">원</span></div></div>
+          <div class="field"><label>B/S 부채총계 <span class="lr">(재무상태표상 장부가액, 원)</span></label><div class="iwrap"><input type="text" id="totDebt" placeholder="0" oninput="fmtNum(this);calc()" inputmode="numeric" class="hu"><span class="iunit">원</span></div></div>
+        </div>
+        <hr class="divider">
+        <div class="field" style="margin-bottom:10px;"><label>영업권 가산 여부 <span class="lr">(시행령 §59)</span></label>
+          <div class="rgrp">
+            <label class="rbtn"><input type="radio" name="gw" value="no" checked onchange="onGW()"><span>미적용</span></label>
+            <label class="rbtn"><input type="radio" name="gw" value="yes" onchange="onGW()"><span>영업권 직접 입력</span></label>
+          </div>
+        </div>
+        <div id="gwArea" class="hidden"><div class="fgrid c1"><div class="field"><label>영업권 평가액 <span class="lr">(원)</span></label><div class="iwrap"><input type="text" id="gwVal" placeholder="0" oninput="fmtNum(this);calc()" inputmode="numeric" class="hu"><span class="iunit">원</span></div></div></div></div>
+
+        <!-- 세무조정 토글 -->
+        <div class="adj-toggle" onclick="togAdj()">
+          <h4>⚙️ 순자산가액 세무조정 항목 <span style="font-weight:400;color:var(--text3);font-size:11px;">(상증령 §55 · 상증칙 §17의2)</span></h4>
+          <span class="adj-tog" id="adj-tog">▶ 펼치기</span>
+        </div>
+        <div id="adj-body" class="hidden">
+
+          <!-- 자산 가산항목 -->
+          <div class="adj-body">
+            <div class="adj-group">
+              <div class="adj-group-ttl">자산 가산항목</div>
+              <div class="adj-row">
+                <span class="adj-sign plus">＋</span>
+                <label>평가차액 (상증법 평가액 − B/S 장부가액)<br><span class="law">토지·건물·주식 등 각 자산의 기준시가 또는 시가와 장부가액의 차액 · 시행령 §55①</span></label>
+                <input type="number" id="adj-evalDiff" placeholder="0" min="0" oninput="calc()">
+              </div>
+              <div class="adj-row">
+                <span class="adj-sign plus">＋</span>
+                <label>유보금액 가산 (법인세 세무조정 반영분)<br><span class="law">회계 미반영 세무상 유보 (감가상각초과·재고평가감 등은 제외) · 상증칙 §17의2</span></label>
+                <input type="number" id="adj-reserveAdd" placeholder="0" min="0" oninput="calc()">
+              </div>
+              <div class="adj-row">
+                <span class="adj-sign plus">＋</span>
+                <label>유상증자금액<br><span class="law">직전 사업연도말 ~ 평가기준일 사이 유상증자액 (가결산 미반영 시) · 시행령 §55②</span></label>
+                <input type="number" id="adj-capIncrease" placeholder="0" min="0" oninput="calc()">
+              </div>
+              <div class="adj-row">
+                <span class="adj-sign plus">＋</span>
+                <label>국고보조금 (반환조건 없거나 반환사유 미발생)<br><span class="law">자산 차감계정으로 표시된 국고보조금 재가산 · 서면4팀-3315</span></label>
+                <input type="number" id="adj-govGrant" placeholder="0" min="0" oninput="calc()">
+              </div>
+              <div class="adj-row">
+                <span class="adj-sign plus">＋</span>
+                <label>지급받을 권리 확정 가액 (B/S 미계상분)<br><span class="law">손해배상채권 등 평가기준일 현재 권리 확정·미계상 · 상증칙 §17의2 1호</span></label>
+                <input type="number" id="adj-claimAdd" placeholder="0" min="0" oninput="calc()">
+              </div>
+            </div>
+
+            <!-- 자산 차감항목 -->
+            <div class="adj-group">
+              <div class="adj-group-ttl">자산 차감항목</div>
+              <div class="adj-row">
+                <span class="adj-sign minus">－</span>
+                <label>선급비용 (평가기준일 현재 비용 확정분)<br><span class="law">기간경과로 비용 확정된 선급비용 · 상증칙 §17의2</span></label>
+                <input type="number" id="adj-prepaid" placeholder="0" min="0" oninput="calc()">
+              </div>
+              <div class="adj-row">
+                <span class="adj-sign minus">－</span>
+                <label>개발비 (무형고정자산)<br><span class="law">법인세령 §24①2호 바목의 개발비 전액 · 상증칙 §17의2 2호</span></label>
+                <input type="number" id="adj-devCost" placeholder="0" min="0" oninput="calc()">
+              </div>
+              <div class="adj-row">
+                <span class="adj-sign minus">－</span>
+                <label>이연법인세자산<br><span class="law">상증세법상 자산성 불인정 · 재산상속46014-1667</span></label>
+                <input type="number" id="adj-deferredTax" placeholder="0" min="0" oninput="calc()">
+              </div>
+              <div class="adj-row">
+                <span class="adj-sign minus">－</span>
+                <label>증자일 전 잉여금 유보금액 (신입주주 비배분 조건)<br><span class="law">신입주주에 배분하지 않기로 한 잉여금 · 상증통 63-55…6</span></label>
+                <input type="number" id="adj-preRights" placeholder="0" min="0" oninput="calc()">
+              </div>
+              <div class="adj-row">
+                <span class="adj-sign minus">－</span>
+                <label>유상감자금액<br><span class="law">직전 사업연도말 ~ 평가기준일 사이 유상감자액 (가결산 미반영 시) · 시행령 §55②</span></label>
+                <input type="number" id="adj-capDecrease" placeholder="0" min="0" oninput="calc()">
+              </div>
+            </div>
+
+            <!-- 부채 조정항목 -->
+            <div class="adj-group">
+              <div class="adj-group-ttl">부채 조정항목</div>
+              <div class="adj-row">
+                <span class="adj-sign plus" style="color:var(--red);">＋</span>
+                <label>퇴직금추계액 가산 (전직원 일시 퇴직 기준)<br><span class="law">평가기준일 현재 재직 임·직원 전원 퇴직 시 지급액 · 상증칙 §17조③3호 다목</span></label>
+                <input type="number" id="adj-retire" placeholder="0" min="0" oninput="calc()">
+              </div>
+              <div class="adj-row">
+                <span class="adj-sign plus" style="color:var(--red);">＋</span>
+                <label>이연법인세부채<br><span class="law">순자산가액 계산 시 부채에서 차감 · 재산상속46014-587</span></label>
+                <input type="number" id="adj-deferredLiab" placeholder="0" min="0" oninput="calc()">
+              </div>
+              <div class="adj-row">
+                <span class="adj-sign" style="color:var(--grn);">－</span>
+                <label>조세특례제한법상 제 준비금 차감<br><span class="law">결산 반영 준비금은 부채 미인정, 순자산가액 계산 시 차감 · 상증칙 §17조③</span></label>
+                <input type="number" id="adj-taxReserve" placeholder="0" min="0" oninput="calc()">
+              </div>
+            </div>
+
+            <!-- 조정 소계 -->
+            <div class="adj-sum">
+              <span class="k">조정 후 순자산가액 반영분 합계</span>
+              <span class="v" id="adj-total">—</span>
+            </div>
+          </div>
+        </div><!-- /adj-body wrap -->
+
+        <!-- 계산 내역 -->
+        <div class="cbox" style="margin-top:13px;">
+          <h4>순자산가치 계산 내역</h4>
+          <div class="crow"><span class="ck">B/S 자산총계</span><span class="cv" id="r-ast">—</span></div>
+          <div class="crow"><span class="ck">± 자산 세무조정 합계</span><span class="cv" id="r-adj-ast">0원</span></div>
+          <div class="crow"><span class="ck">+ 영업권</span><span class="cv" id="r-gw">0원</span></div>
+          <div class="crow"><span class="ck">− B/S 부채총계</span><span class="cv" id="r-dbt">—</span></div>
+          <div class="crow"><span class="ck">± 부채 세무조정 합계</span><span class="cv" id="r-adj-dbt">0원</span></div>
+          <div class="crow"><span class="ck">= 순자산가액 (조정 후)</span><span class="cv" id="r-na">—</span></div>
+          <div class="crow"><span class="ck">÷ 평가대상주식수 (자기주식 제외)</span><span class="cv" id="r-sh">—</span></div>
+          <div class="crow tot"><span class="ck">1주당 순자산가치</span><span class="cv" id="astVal">—</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STEP 4: 결과 ── -->
+    <div class="rsec" id="s4">
+      <div class="rsec-head">
+        <span class="chip cb">STEP 4</span>
+        <h2>최종 평가결과</h2>
+        <span class="sbadge ml">시행령 §54</span>
+      </div>
+      <div class="rsec-body">
+        <div class="fvbox">
+          <div class="fv-lbl">1주당 최종 평가액</div>
+          <div class="fv-amt" id="fv-amt">—<span class="fv-unit">원</span></div>
+          <div class="fv-sub" id="fv-sub">입력값을 모두 채우면 계산됩니다</div>
+        </div>
+        <div class="steps">
+          <!-- ① 가중평균 -->
+          <div class="step">
+            <div class="step-head"><div class="snum">①</div><div class="stitle">가중평균 산출</div><span class="slaw">시행령 §54①</span></div>
+            <div class="srows">
+              <div class="srow"><span class="k">법인 유형</span><span class="v" id="rr-type">—</span></div>
+              <div class="srow"><span class="k">순손익가치</span><span class="v" id="rr-inc">—</span></div>
+              <div class="srow"><span class="k">순자산가치</span><span class="v" id="rr-ast">—</span></div>
+              <div class="srow"><span class="k">계산식</span><span class="v" id="rr-fml" style="font-size:11px;color:var(--text3);">—</span></div>
+              <div class="srow res"><span class="k">가중평균 평가액</span><span class="v" id="rr-wgt">—</span></div>
+            </div>
+          </div>
+          <!-- ② 80% 하한 -->
+          <div class="step">
+            <div class="step-head"><div class="snum">②</div><div class="stitle">80% 하한 검토</div><span class="slaw">시행령 §54③</span></div>
+            <div class="srows">
+              <div class="srow"><span class="k">가중평균 평가액</span><span class="v" id="rr-w2">—</span></div>
+              <div class="srow"><span class="k">순자산가치 × 80%</span><span class="v" id="rr-80">—</span></div>
+              <div class="srow res"><span class="k">적용 평가액 (큰 값)</span><span class="v" id="rr-af">—</span></div>
+            </div>
+            <div id="floor-note"></div>
+          </div>
+          <!-- ③ 최종 -->
+          <div class="step">
+            <div class="step-head"><div class="snum">③</div><div class="stitle">최종 확인</div></div>
+            <div class="srows">
+              <div class="srow"><span class="k">법인명</span><span class="v" id="rr-corp">—</span></div>
+              <div class="srow"><span class="k">평가기준일</span><span class="v" id="rr-date">—</span></div>
+              <div class="srow"><span class="k">총발행주식수</span><span class="v" id="rr-tsh">—</span></div>
+              <div class="srow"><span class="k">평가대상주식수 (자기주식 제외)</span><span class="v" id="rr-esh">—</span></div>
+              <div class="srow res"><span class="k">1주당 최종 평가액</span><span class="v" id="rr-fin">—</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-out" onclick="resetAll()">초기화</button>
+          <button class="btn btn-prn" onclick="window.print()">🖨 인쇄</button>
+          <button class="btn btn-pri" onclick="calc()">🔄 재계산</button>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="sec" id="s5" style="margin-top:0;">
+      <div class="sec-head">
+        <span class="chip" style="background:rgba(124,92,252,.12);color:var(--acc2);">STEP 5</span>
+        <h2>최대주주 등 할증평가</h2>
+        <span class="sbadge ml">상증법 §63③ · 시행령 §53</span>
+      </div>
+      <div class="sec-body">
+        <div class="hint info" style="margin-bottom:14px;">
+          최대주주 및 특수관계인 보유주식은 경영권 프리미엄을 반영하여 할증평가합니다.
+          중소기업 · 중견기업 주식, 계속결손 법인 등 일정 요건에 해당하면 면제됩니다 (상증법 §63③, 상증령 §53⑧).
+        </div>
+
+        <!-- 최대주주 해당 여부 -->
+        <div class="field" style="margin-bottom:12px;">
+          <label>최대주주 등 해당 여부 <span class="lr">(상증령 §53①)</span></label>
+          <div class="rgrp">
+            <label class="rbtn"><input type="radio" name="majsh" value="no" checked onchange="onMajSh()"><span>해당 없음</span></label>
+            <label class="rbtn"><input type="radio" name="majsh" value="yes"       onchange="onMajSh()"><span>최대주주 등에 해당</span></label>
+          </div>
+        </div>
+
+        <div id="majsh-body" class="hidden">
+
+          <!-- 최대주주 등 지분율 -->
+          <div class="fgrid" style="margin-bottom:14px;">
+            <div class="field">
+              <label>최대주주 등(특수관계인 합산) 지분율 <span class="lr">(%)</span></label>
+              <div class="iwrap">
+                <input type="number" id="maj-pct" placeholder="0.00" step="0.01" min="0" max="100" oninput="calc()" class="hu">
+                <span class="iunit">%</span>
+              </div>
+              <span class="hint" style="margin-top:4px;">50% 이하 → 20% 할증 / 50% 초과 → 30% 할증 (시행령 §53①)</span>
+              <div class="hint warn" style="margin-top:6px;font-size:11px;line-height:1.65;">
+                ⚠️ <strong>§53⑤ 1년 합산</strong>: 평가기준일로부터 소급하여 <strong>1년 이내에 양도·증여한 주식</strong>은
+                최대주주 등의 보유주식에 <strong>합산</strong>하여 지분율을 계산합니다.<br>
+                <span style="color:var(--text3);">예) 평가기준일 1년 내 20% 양도 → 처분 전 지분 기준으로 할증률 판단 (조세회피 방지)</span>
+              </div>
+            </div>
+            <div class="field">
+              <label>평가대상 주식이 <span class="lr">(복수로 해당 시 모두 체크)</span></label>
+              <div style="display:flex;flex-direction:column;gap:5px;margin-top:2px;">
+                <label style="display:flex;align-items:center;gap:7px;font-weight:400;font-size:12px;cursor:pointer;">
+                  <input type="checkbox" id="chk-listed" onchange="calc()" style="width:14px;height:14px;accent-color:var(--acc);">
+                  상장주식 (할증률 별도 검토)
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <hr class="divider">
+
+          <!-- 중소기업 판단 -->
+          <div class="sme-box">
+            <h4>🏭 중소기업 해당 여부 판단 <span style="font-weight:400;color:var(--text3);">(중소기업기본법 §2, 시행령 §3)</span></h4>
+
+            <div class="fgrid c3" style="margin-bottom:10px;">
+              <div class="field" style="grid-column:1/-1;">
+                <label>주된 업종 선택</label>
+                <select id="ind-sel" onchange="onIndSel()" style="font-size:12px;">
+                  <option value="">-- 업종 선택 --</option>
+                  <optgroup label="평균매출액 1,800억원 이하">
+                    <option value="1800">펄프·종이제품(C17) / 1차금속(C24) / 전기장비(C28)</option>
+                  </optgroup>
+                  <optgroup label="평균매출액 1,500억원 이하">
+                    <option value="1500">의복·액세서리·모피(C14) / 가죽·가방·신발(C15) / 가구(C32)</option>
+                  </optgroup>
+                  <optgroup label="평균매출액 1,200억원 이하">
+                    <option value="1200">식료품(C10) / 화학물질·화학제품(C20) / 고무·플라스틱(C22)</option>
+                    <option value="1200b">금속가공제품(C25) / 기타기계·장비(C29) / 자동차·트레일러(C30)</option>
+                    <option value="1200c">기타운송장비(C31) / 건설업(F) / 도매및소매업(G)</option>
+                  </optgroup>
+                  <optgroup label="평균매출액 1,000억원 이하">
+                    <option value="1000">농림어업(A) / 광업(B) / 담배(C12) / 섬유(C13) / 목재·나무(C16)</option>
+                    <option value="1000b">코크스·석유정제(C19) / 전자부품·컴퓨터·통신(C26) / 기타제품(C33)</option>
+                    <option value="1000c">전기·가스·공기조절(D) / 수도업(E36) / 운수·창고업(H) / 정보통신업(J)</option>
+                  </optgroup>
+                  <optgroup label="평균매출액 800억원 이하">
+                    <option value="800">음료(C11) / 인쇄·기록매체(C18) / 의약품(C21) / 비금속광물(C23)</option>
+                    <option value="800b">의료·정밀·광학기기(C27) / 환경처리업(E,E36제외) / 사업서비스(N,N76제외)</option>
+                  </optgroup>
+                  <optgroup label="평균매출액 600억원 이하">
+                    <option value="600">산업용기계수리(C34) / 전문·과학·기술서비스(M) / 보건·사회복지(Q)</option>
+                    <option value="600b">예술·스포츠·여가(R) / 수리·기타개인서비스(S,S94제외)</option>
+                  </optgroup>
+                  <optgroup label="평균매출액 400억원 이하">
+                    <option value="400">숙박·음식점(I) / 금융·보험(K) / 부동산업(L) / 임대업(N76) / 교육서비스(P)</option>
+                  </optgroup>
+                </select>
+              </div>
+
+              <div class="field">
+                <label>직전 3개 사업연도 평균매출액 <span class="lr">(억원)</span></label>
+                <div class="iwrap">
+                  <input type="number" id="avg-sales" placeholder="0" step="0.1" oninput="calc()" class="hu">
+                  <span class="iunit">억원</span>
+                </div>
+              </div>
+              <div class="field">
+                <label>직전 사업연도 자산총액 <span class="lr">(억원)</span></label>
+                <div class="iwrap">
+                  <input type="number" id="tot-assets-sme" placeholder="0" step="0.1" oninput="calc()" class="hu">
+                  <span class="iunit">억원</span>
+                </div>
+                <span class="hint" style="margin-top:2px;">5,000억 이상이면 중소기업 해당 안 됨</span>
+              </div>
+              <div class="field">
+                <label style="flex-direction:column;align-items:flex-start;gap:6px;">
+                  독립성 기준 위반 여부
+                  <div style="display:flex;gap:7px;margin-top:2px;">
+                    <label class="rbtn"><input type="radio" name="indep" value="ok" checked onchange="calc()"><span>독립성 충족</span></label>
+                    <label class="rbtn"><input type="radio" name="indep" value="viol"      onchange="calc()"><span>위반 (대기업 계열)</span></label>
+                  </div>
+                </label>
+                <span class="hint" style="margin-top:2px;">자산 5천억↑ 법인이 30%↑ 보유·최다출자 시 위반</span>
+              </div>
+            </div>
+
+            <!-- 유예기간 중 -->
+            <div style="display:flex;align-items:center;gap:8px;padding:6px 0;margin-bottom:6px;">
+              <input type="checkbox" id="chk-grace" onchange="calc()" style="width:14px;height:14px;accent-color:var(--acc);">
+              <label for="chk-grace" style="font-size:12px;cursor:pointer;">중소기업 유예기간 중 (규모 초과 후 3년 이내, 중기법 §2③)</label>
+            </div>
+
+            <!-- 중소기업 판정 결과 -->
+            <div class="sme-rows" id="sme-detail" style="margin-top:6px;display:flex;flex-direction:column;gap:3px;"></div>
+            <div id="sme-result-box" style="margin-top:8px;"></div>
+          </div>
+
+          <!-- 중견기업 판단 -->
+          <div class="sme-box" style="margin-top:10px;">
+            <h4>🏢 중견기업 해당 여부 <span style="font-weight:400;color:var(--text3);">(2023.1.1. 이후 상속증여분 면제)</span></h4>
+            <div class="fgrid" style="margin-bottom:8px;">
+              <div class="field">
+                <label>직전 3개 사업연도 매출액 평균 <span class="lr">(억원)</span></label>
+                <div class="iwrap">
+                  <input type="number" id="mid-sales" placeholder="0" step="0.1" oninput="calc()" class="hu">
+                  <span class="iunit">억원</span>
+                </div>
+                <span class="hint" style="margin-top:2px;">5,000억 미만이면 중견기업 할증평가 면제</span>
+              </div>
+              <div class="field">
+                <label>평가기준일 <span class="lr">(2023.1.1. 이후인지 확인)</span></label>
+                <div class="rgrp">
+                  <label class="rbtn"><input type="radio" name="mid-date" value="after2023" checked onchange="calc()"><span>2023.1.1. 이후</span></label>
+                  <label class="rbtn"><input type="radio" name="mid-date" value="before2023"       onchange="calc()"><span>2023.1.1. 이전</span></label>
+                </div>
+              </div>
+            </div>
+            <div id="mid-result-box"></div>
+          </div>
+
+          <!-- 기타 면제사유 -->
+          <div class="sme-box" style="margin-top:10px;">
+            <h4>📋 기타 할증평가 면제사유 <span style="font-weight:400;color:var(--text3);">(상증령 §53⑧ 각호)</span></h4>
+            <div class="exempt-grid">
+              <div class="ex-item" onclick="toggleEx(this,'ex-loss')">
+                <input type="checkbox" name="exempt" id="ex-loss" value="loss" onchange="calc();markEx(this)">
+                <label for="ex-loss">
+                  ① 계속 결손법인
+                  <span class="law">평가기준일 전 3년 이내 각 사업연도 모두 결손 (상증령 §53⑧1호)</span>
+                </label>
+              </div>
+              <div class="ex-item" onclick="toggleEx(this,'ex-sold')">
+                <input type="checkbox" name="exempt" id="ex-sold" value="sold" onchange="calc();markEx(this)">
+                <label for="ex-sold">
+                  ② 전부 매각 (6개월 이내)
+                  <span class="law">전후 6월(증여 전6후3) 이내 전부 매각·시가 적용 (§53⑧2호)</span>
+                </label>
+              </div>
+              <div class="ex-item" onclick="toggleEx(this,'ex-merge')">
+                <input type="checkbox" name="exempt" id="ex-merge" value="merge" onchange="calc();markEx(this)">
+                <label for="ex-merge">
+                  ③ 합병·증자·감자 이익 계산
+                  <span class="law">상증령 §28~§30 이익 계산시 (§53⑧3호)</span>
+                </label>
+              </div>
+              <div class="ex-item" onclick="toggleEx(this,'ex-chain')">
+                <input type="checkbox" name="exempt" id="ex-chain" value="chain" onchange="calc();markEx(this)">
+                <label for="ex-chain">
+                  ④ 연쇄출자 주식 (2021.2.17. 이후)
+                  <span class="law">평가대상법인이 최대주주로 보유한 다른 법인 주식 (§53⑧4호)</span>
+                </label>
+              </div>
+              <div class="ex-item" onclick="toggleEx(this,'ex-newbiz')">
+                <input type="checkbox" name="exempt" id="ex-newbiz" value="newbiz" onchange="calc();markEx(this)">
+                <label for="ex-newbiz">
+                  ⑤ 사업개시 3년 이내 + 영업이익 0 이하
+                  <span class="law">사업개시~직전 사업연도까지 영업이익 모두 0 이하 (§53⑧5호)</span>
+                </label>
+              </div>
+              <div class="ex-item" onclick="toggleEx(this,'ex-dissolv')">
+                <input type="checkbox" name="exempt" id="ex-dissolv" value="dissolv" onchange="calc();markEx(this)">
+                <label for="ex-dissolv">
+                  ⑥ 신고기한 이내 청산 확정
+                  <span class="law">상속·증여세 과표신고기한 이내 청산 확정 (§53⑧6호)</span>
+                </label>
+              </div>
+              <div class="ex-item" onclick="toggleEx(this,'ex-nomaj')">
+                <input type="checkbox" name="exempt" id="ex-nomaj" value="nomaj" onchange="calc();markEx(this)">
+                <label for="ex-nomaj">
+                  ⑦ 수증 후 최대주주 미해당
+                  <span class="law">10년 내 상속·증여받은 후 최대주주 해당 안 됨 (§53⑧7호)</span>
+                </label>
+              </div>
+              <div class="ex-item" onclick="toggleEx(this,'ex-trust')">
+                <input type="checkbox" name="exempt" id="ex-trust" value="trust" onchange="calc();markEx(this)">
+                <label for="ex-trust">
+                  ⑧ 명의신탁재산 증여의제
+                  <span class="law">상증법 §45의2 명의신탁 증여의제 (§53⑧8호, 2016.2.5. 이후)</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- 할증평가 결과 -->
+          <div class="hal-res" id="hal-res-box" style="margin-top:10px;">
+            <h4>할증평가 계산 결과</h4>
+            <div class="sme-row"><span class="k">보충적 평가액 (할증 전)</span><span class="v" id="hal-base">—</span></div>
+            <div class="sme-row"><span class="k">할증평가 면제 여부</span><span class="v" id="hal-exempt-lbl">—</span></div>
+            <div class="sme-row"><span class="k">적용 할증률</span><span class="v" id="hal-rate-lbl">—</span></div>
+            <div class="sme-row"><span class="k">할증 가산액 (보충적 평가액 × 할증률)</span><span class="v" id="hal-add">—</span></div>
+            <div style="margin-top:10px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:12px;color:var(--text3);">할증 후 1주당 평가액</span>
+              <span class="hal-big" id="hal-final">—</span>
+              <span style="font-size:13px;color:var(--text2);">원</span>
+              <span id="hal-rate-badge"></span>
+            </div>
+          </div>
+
+        </div><!-- /majsh-body -->
+      </div>
+    </div><!-- /s5 -->
+
+  </div><!-- /main -->
+
+    <!-- ── STEP 5: 최대주주 할증평가 ── -->
+
+
+</div><!-- /wrap -->
+
+<script>
+/* ══════════════════════════════════════
+   UTILS
+══════════════════════════════════════ */
+const $  = id => document.getElementById(id);
+const nv = id => parseFloat(($(id)?.value||'').replace(/,/g,'')) || 0;
+const sv = id => $(id)?.value?.trim() || '';
+function tx(id, val){ const e=$(id); if(e) e.textContent=val; }
+function fw(x){ return isFinite(x) ? Math.round(x).toLocaleString('ko-KR')+'원' : '—'; }
+
+/* ══════════════════════════════════════
+   TOAST
+══════════════════════════════════════ */
+function toast(msg, t='i'){
+  const el=document.createElement('div');
+  el.className=`toast t${t}`;
+  el.textContent=msg;
+  $('tw').appendChild(el);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('show')));
+  setTimeout(()=>{ el.classList.remove('show'); setTimeout(()=>el.remove(),320); },3200);
+}
+
+/* ══════════════════════════════════════
+   UPLOAD TOGGLE
+══════════════════════════════════════ */
+let upOpen=true;
+function togUp(){
+  upOpen=!upOpen;
+  $('up-body').style.display=upOpen?'':'none';
+  $('up-tog').textContent=upOpen?'▼':'▶';
+}
+
+/* ══════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════ */
+function go(id,idx){
+  $(id).scrollIntoView({behavior:'smooth',block:'start'});
+  document.querySelectorAll('.nitem').forEach((el,i)=>el.classList.toggle('on',i===idx));
+}
+
+/* ══════════════════════════════════════
+   COMPANY SAVE / LOAD
+══════════════════════════════════════ */
+const SK='bseval_v1';
+function getCos(){ try{ return JSON.parse(localStorage.getItem(SK)||'{}'); }catch{ return {}; } }
+
+function capture(){
+  return {
+    corpName:sv('corpName'), baseDate:sv('baseDate'),
+    totalSh:$('totalSh').value, treasSh:$('treasSh').value,
+    ctype: document.querySelector('input[name="ctype"]:checked')?.value||'general',
+    ni1:$('ni1').value, sh1:$('sh1').value,
+    ni2:$('ni2').value, sh2:$('sh2').value,
+    ni3:$('ni3').value, sh3:$('sh3').value,
+    totAssets:$('totAssets').value, totDebt:$('totDebt').value,
+    gw: document.querySelector('input[name="gw"]:checked')?.value||'no',
+    gwVal:$('gwVal').value,
+    // 세무조정
+    adjEvalDiff:$('adj-evalDiff').value, adjReserveAdd:$('adj-reserveAdd').value,
+    adjCapIncrease:$('adj-capIncrease').value, adjGovGrant:$('adj-govGrant').value,
+    adjClaimAdd:$('adj-claimAdd').value,
+    adjPrepaid:$('adj-prepaid').value, adjDevCost:$('adj-devCost').value,
+    adjDeferredTax:$('adj-deferredTax').value, adjPreRights:$('adj-preRights').value,
+    adjCapDecrease:$('adj-capDecrease').value,
+    adjRetire:$('adj-retire').value, adjDeferredLiab:$('adj-deferredLiab').value,
+    adjTaxReserve:$('adj-taxReserve').value,
+    // 할증평가
+    majsh: document.querySelector('input[name="majsh"]:checked')?.value||'no',
+    majPct:$('maj-pct').value,
+    indSel:$('ind-sel').value,
+    avgSales:$('avg-sales').value,
+    totAssetsSme:$('tot-assets-sme').value,
+    indep: document.querySelector('input[name="indep"]:checked')?.value||'ok',
+    grace:$('chk-grace').checked,
+    midSales:$('mid-sales').value,
+    midDate: document.querySelector('input[name="mid-date"]:checked')?.value||'after2023',
+    exempts:Array.from(document.querySelectorAll('input[name="exempt"]:checked')).map(e=>e.value),
+    savedAt: new Date().toISOString()
+  };
+}
+
+function applyState(d){
+  // id → capture 키 매핑 (camelCase ↔ hyphen 불일치 해소)
+  const ID_KEY={
+    'maj-pct':       'majPct',
+    'avg-sales':     'avgSales',
+    'tot-assets-sme':'totAssetsSme',
+    'mid-sales':     'midSales',
+  };
+  ['corpName','baseDate','totalSh','treasSh',
+   'ni1','sh1','ni2','sh2','ni3','sh3',
+   'totAssets','totDebt','gwVal',
+   'adj-evalDiff','adj-reserveAdd','adj-capIncrease','adj-govGrant','adj-claimAdd',
+   'adj-prepaid','adj-devCost','adj-deferredTax','adj-preRights','adj-capDecrease',
+   'adj-retire','adj-deferredLiab','adj-taxReserve',
+   'maj-pct','avg-sales','tot-assets-sme','mid-sales'].forEach(id=>{
+    const key=ID_KEY[id]||id;
+    if($(id)&&d[key]!==undefined) $(id).value=d[key]||'';
+  });
+  const ct=document.querySelector(`input[name="ctype"][value="${d.ctype||'general'}"]`);
+  if(ct) ct.checked=true;
+  const gwr=document.querySelector(`input[name="gw"][value="${d.gw||'no'}"]`);
+  if(gwr) gwr.checked=true;
+  const majr=document.querySelector(`input[name="majsh"][value="${d.majsh||'no'}"]`);
+  if(majr) majr.checked=true;
+  const indr=document.querySelector(`input[name="indep"][value="${d.indep||'ok'}"]`);
+  if(indr) indr.checked=true;
+  const midr=document.querySelector(`input[name="mid-date"][value="${d.midDate||'after2023'}"]`);
+  if(midr) midr.checked=true;
+  if(d.indSel) $('ind-sel').value=d.indSel;
+  if(d.grace!==undefined) $('chk-grace').checked=!!d.grace;
+  // 면제사유 복원
+  document.querySelectorAll('input[name="exempt"]').forEach(cb=>{ cb.checked=false; cb.closest('.ex-item').classList.remove('checked'); });
+  if(d.exempts) d.exempts.forEach(v=>{
+    const cb=document.querySelector(`input[name="exempt"][value="${v}"]`);
+    if(cb){ cb.checked=true; cb.closest('.ex-item').classList.add('checked'); }
+  });
+  onType(); onGW(); onMajSh(); calc();
+}
+
+function saveCo(){
+  const name=sv('corpName');
+  if(!name){ toast('법인명을 먼저 입력하세요','w'); return; }
+  const cos=getCos();
+  cos[name]=capture();
+  localStorage.setItem(SK,JSON.stringify(cos));
+  renderList();
+  toast(`"${name}" 저장 완료`,'s');
+}
+
+function loadCo(name){
+  const d=getCos()[name];
+  if(!d) return;
+  applyState(d);
+  toast(`"${name}" 불러오기 완료`,'s');
+}
+
+function delCo(name){
+  if(!confirm(`"${name}"을 삭제하시겠습니까?`)) return;
+  const cos=getCos();
+  delete cos[name];
+  localStorage.setItem(SK,JSON.stringify(cos));
+  renderList();
+  toast(`"${name}" 삭제됨`,'i');
+}
+
+function renderList(){
+  const cos=getCos();
+  const names=Object.keys(cos);
+  const el=$('clist');
+  if(!names.length){ el.innerHTML='<div class="clist-empty">저장된 법인이 없습니다</div>'; return; }
+  el.innerHTML=names.map(nm=>{
+    const d=cos[nm];
+    const dt=d.baseDate||(d.savedAt?new Date(d.savedAt).toLocaleDateString('ko-KR',{year:'2-digit',month:'2-digit',day:'2-digit'}):'');
+    const s=nm.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    return `<div class="citem">
+      <div class="citem-info" onclick="loadCo('${s}')">
+        <div class="citem-name">${nm}</div>
+        <div class="citem-date">${dt}</div>
+      </div>
+      <button class="citem-del" onclick="delCo('${s}')" title="삭제">🗑</button>
+    </div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════
+   DRAG & DROP
+══════════════════════════════════════ */
+function dzO(e,z){ e.preventDefault(); $(`dz-${z}`).classList.add('drag-over'); }
+function dzL(z){ $(`dz-${z}`).classList.remove('drag-over'); }
+function dzD(e,z){
+  e.preventDefault(); e.stopPropagation();
+  $(`dz-${z}`).classList.remove('drag-over');
+  const f=e.dataTransfer?.files?.[0];
+  if(f) procFile(f,z);
+}
+
+function procFile(file,z){
+  if(!file) return;
+  const ok=['application/pdf','image/png','image/jpeg','image/jpg'];
+  if(!ok.includes(file.type)){ toast('PDF 또는 이미지(PNG/JPG)만 지원합니다','e'); return; }
+
+  const dz=$(`dz-${z}`), fn=$(`fn-${z}`);
+  fn.textContent=file.name; fn.classList.remove('hidden');
+  dz.className='dz loading';
+  $(`xr-${z}`).innerHTML=
+    `<div style="padding:14px;text-align:center;">
+       <div class="spin" style="margin:0 auto;"></div>
+       <div style="font-size:11px;color:var(--text3);margin-top:8px;">AI가 문서를 분석 중…</div>
+     </div>`;
+
+  queueCall(file,z)
+    .then(data=>{ dz.className='dz done'; renderXR(z,data); toast(`${zLabel(z)} 추출 완료`,'s'); })
+    .catch(err=>{ dz.className='dz err'; $(`xr-${z}`).innerHTML=`<div class="xerr">⚠️ 추출 실패: ${err.message}</div>`; toast('추출 실패 — API Key 확인','e'); });
+}
+
+function zLabel(z){ return {bs:'재무상태표',kl:'자본금과적립금명세서(을)',is1:'과세표준신고서(직전1년)',is2:'과세표준신고서(직전2년)',is3:'과세표준신고서(직전3년)'}[z]; }
+
+/* ══════════════════════════════════════
+   CLAUDE API
+══════════════════════════════════════ */
+const PROMPTS={
+  bs:`이 재무상태표(또는 법인세 신고서 첨부 재무상태표)에서 수치를 추출해 JSON만 반환하세요 (다른 텍스트 없이).
+
+반환 형식:
+{"사업연도":"YYYY","자산총계":숫자,"부채총계":숫자,"발행주식총수":숫자또는null,"자기주식수":숫자또는0}
+
+━━━ 추출 규칙 ━━━
+1. 자산총계: 자산의 합계 (부채+자본 합계와 일치하는 금액)
+2. 부채총계: 부채의 합계만 (자본 제외). 자본총계와 혼동 금지.
+   ※ 법인세법 시행규칙 별지 제32호 서식(법인세 과세표준신고서 첨부 재무상태표) 기준:
+      - 코드 333 = 부채총계 ← 이 값을 부채총계로 추출
+      - 코드 382 = 자본총계 ← 이 값은 부채총계가 아님 (혼동 금지)
+      - 코드 383 = 자산총계
+   ※ 일반 재무상태표(K-IFRS·일반기업회계기준):
+      - "부채총계" 또는 "부채및자본총계" 중 부채에 해당하는 합계
+      - 자산총계 = 부채총계 + 자본총계 임을 검산하여 확인
+3. 검산 필수: 추출한 자산총계 = 부채총계 + 자본총계 인지 확인. 불일치 시 재확인.
+4. 발행주식총수: 표시된 경우 추출, 없으면 null
+5. 금액 단위: 원. 천원·백만원 단위이면 원으로 변환.`,
+
+  is1:`이 PDF는 법인세 과세표준신고서(법인세 신고서)입니다.
+모든 페이지를 분석해 JSON만 반환하세요 (다른 텍스트 없이).
+
+추출 목표: 상증세법 §56 순손익가치 계산에 사용할 각사업연도소득금액
+
+추출 규칙:
+1. 여러 사업연도가 있으면 가장 최신 1개만 추출
+2. 아래 순서로 항목을 찾아 각사업연도소득금액에 입력:
+   ① "각사업연도소득금액" — 세무조정 후, 이월결손금 공제 전 소득금액 (최우선)
+   ② "소득금액" — 소득금액조정합계표 최하단 합계 (차선)
+   ③ 위 항목 없으면 null
+3. 발행주식총수가 있으면 함께 추출 (없으면 null)
+4. 결손(소득금액이 음수)이면 음수로 표현
+
+반환 형식:
+{"사업연도":"YYYY","각사업연도소득금액":숫자또는null,"발행주식총수":숫자또는null}
+
+금액 단위: 원. 천원/백만원 단위인 경우 원으로 변환.`,
+  is2:`이 PDF는 법인세 과세표준신고서(법인세 신고서)입니다.
+모든 페이지를 분석해 JSON만 반환하세요 (다른 텍스트 없이).
+
+추출 목표: 상증세법 §56 순손익가치 계산에 사용할 각사업연도소득금액
+
+추출 규칙:
+1. 여러 사업연도가 있으면 가장 최신 1개만 추출
+2. 아래 순서로 항목을 찾아 각사업연도소득금액에 입력:
+   ① "각사업연도소득금액" — 세무조정 후, 이월결손금 공제 전 소득금액 (최우선)
+   ② "소득금액" — 소득금액조정합계표 최하단 합계 (차선)
+   ③ 위 항목 없으면 null
+3. 발행주식총수가 있으면 함께 추출 (없으면 null)
+4. 결손(소득금액이 음수)이면 음수로 표현
+
+반환 형식:
+{"사업연도":"YYYY","각사업연도소득금액":숫자또는null,"발행주식총수":숫자또는null}
+
+금액 단위: 원. 천원/백만원 단위인 경우 원으로 변환.`,
+  kl:`이 PDF는 자본금과 적립금 조정명세서(을)입니다.
+모든 페이지를 분석하여 아래 JSON만 반환하세요 (다른 텍스트 없이).
+
+{"사업연도":"YYYY","이연법인세자산":숫자또는null,"이연법인세부채":숫자또는null,"기타양유보":숫자또는null}
+
+━━━ 추출 규칙 (상증세법 해설 · 사전-2019-법령해석재산-0276) ━━━
+
+【이연법인세자산】: 항목명에 "이연법인세자산" 포함된 항목의 기말잔액 절댓값 (양수로 반환)
+【이연법인세부채】: 항목명에 "이연법인세부채" 포함된 항목의 기말잔액 절댓값 (양수로 반환)
+【기타양유보】: 아래 제외항목을 모두 뺀 나머지 양(+)유보 기말잔액 합계 (0 이상)
+
+제외항목 (기타양유보 계산 시 제외):
+- 개발비·연구개발비 관련 유보 (§17의2 B/S 직접 차감)
+- 준비금 관련 유보 (§17의2 B/S 직접 차감)
+- 국고보조금·일시상각충당금 관련 유보 (B/S 직접 처리)
+- 퇴직금추계액·퇴직급여충당금 관련 유보 (실제 추계액으로 직접 가산)
+- 미수이자·수입이자 관련 유보 (§63④ 예금평가에서 반영)
+- 감가상각비한도초과·충당금한도초과 (§60~§66 평가자산 관련)
+- 재고자산평가감·건설자금이자·지분법적용주식 (§60~§66 평가자산 관련)
+- 이연법인세자산·이연법인세부채 (위에서 별도 추출)
+
+금액 단위: 원. 없으면 null.`,
+
+  is3:`이 PDF는 법인세 과세표준신고서(법인세 신고서)입니다.
+모든 페이지를 분석해 JSON만 반환하세요 (다른 텍스트 없이).
+
+추출 목표: 상증세법 §56 순손익가치 계산에 사용할 각사업연도소득금액
+
+추출 규칙:
+1. 여러 사업연도가 있으면 가장 최신 1개만 추출
+2. 아래 순서로 항목을 찾아 각사업연도소득금액에 입력:
+   ① "각사업연도소득금액" — 세무조정 후, 이월결손금 공제 전 소득금액 (최우선)
+   ② "소득금액" — 소득금액조정합계표 최하단 합계 (차선)
+   ③ 위 항목 없으면 null
+3. 발행주식총수가 있으면 함께 추출 (없으면 null)
+4. 결손(소득금액이 음수)이면 음수로 표현
+
+반환 형식:
+{"사업연도":"YYYY","각사업연도소득금액":숫자또는null,"발행주식총수":숫자또는null}
+
+금액 단위: 원. 천원/백만원 단위인 경우 원으로 변환.`
+};
+
+async function toB64(file){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=e=>res(e.target.result.split(',')[1]);
+    r.onerror=rej;
+    r.readAsDataURL(file);
+  });
+}
+
+function parseJSON(txt){
+  let t=txt.trim().replace(/^```json\s*/i,'').replace(/^```\s*/,'').replace(/\s*```$/,'').trim();
+  try{ return JSON.parse(t); }catch{}
+  for(let i=0;i<t.length;i++){
+    if(t[i]==='{' || t[i]==='['){
+      try{ return JSON.parse(t.slice(i)); }catch{}
+    }
+  }
+  throw new Error('JSON 파싱 실패: '+txt.slice(0,60));
+}
+
+async function callClaude(file,z, retry=0){
+  const ak=$('ak-inp').value.trim();
+  const b64=await toB64(file);
+  const isPDF=file.type==='application/pdf';
+  const content_block=isPDF
+    ?{type:"document",source:{type:"base64",media_type:"application/pdf",data:b64}}
+    :{type:"image",source:{type:"base64",media_type:file.type,data:b64}};
+  const hdrs={"Content-Type":"application/json","anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"};
+  if(ak) hdrs["x-api-key"]=ak;
+  const res=await fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST", headers:hdrs,
+    body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',
+      max_tokens:z==='bs'?800:500,
+      messages:[{role:"user",content:[content_block,{type:"text",text:PROMPTS[z]}]}]
+    })
+  });
+  if(!res.ok){
+    const e=await res.json().catch(()=>({}));
+    const msg=e.error?.message||'HTTP '+res.status;
+    // Rate limit 오류면 10초 후 자동 재시도 (최대 3회)
+    if(res.status===429 && retry<3){
+      const wait=15000*(retry+1);
+      toast(`토큰 한도 초과 — ${wait/1000}초 후 자동 재시도 (${retry+1}/3)...`,'w');
+      $('xr-'+z).innerHTML='<div style="padding:10px;font-size:11px;color:var(--ylw);text-align:center;">⏳ '+wait/1000+'초 후 재시도 중…</div>';
+      await new Promise(r=>setTimeout(r,wait));
+      return callClaude(file,z,retry+1);
+    }
+    throw new Error(msg);
+  }
+  const d=await res.json();
+  const txt=(d.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
+  return parseJSON(txt);
+}
+
+/* ══════════════════════════════════════
+   RENDER EXTRACTION RESULT
+══════════════════════════════════════ */
+let _bs=null, _is1=null, _is2=null, _is3=null, _kl=null;
+
+function renderXR(z,data){
+  const c=$(`xr-${z}`);
+  if(z==='bs'){
+    _bs=data;
+    const rows=[
+      ['사업연도', data.사업연도||'—'],
+      ['자산총계', data.자산총계!=null?Math.round(data.자산총계).toLocaleString()+'원':'—'],
+      ['부채총계', data.부채총계!=null?Math.round(data.부채총계).toLocaleString()+'원':'—'],
+      ['발행주식총수', data.발행주식총수!=null?Math.round(data.발행주식총수).toLocaleString()+'주':'—'],
+      ['자기주식수', Math.round(data.자기주식수||0).toLocaleString()+'주'],
+    ];
+    c.innerHTML=mkXR('재무상태표 추출 완료','applyBS()',rows);
+
+  }else if(z==='is1'||z==='is2'||z==='is3'){
+    const d=Array.isArray(data)?data[0]:data;
+    const yr=z==='is1'?1:z==='is2'?2:3;
+    if(z==='is1') _is1=d;
+    else if(z==='is2') _is2=d;
+    else _is3=d;
+    const niDisp=d.각사업연도소득금액!=null?d.각사업연도소득금액:d.당기순이익;
+    const rows=[
+      [`사업연도`, d.사업연도||'—'],
+      [`각사업연도소득금액`, niDisp!=null?Math.round(niDisp).toLocaleString()+'원':'— (추출 실패)'],
+      [`발행주식총수`, d.발행주식총수!=null?Math.round(d.발행주식총수).toLocaleString()+'주':'—'],
+    ];
+    c.innerHTML=mkXR(`직전${yr}년 추출 완료`,`applyIS('${z}')`,rows);
+
+  }else if(z==='ta'){
+    _ta=data;
+    const fmt=v=>v!=null?Math.round(v).toLocaleString()+'원':'—';
+    const rows=[
+      ['사업연도', data.사업연도||'—'],
+      ['결산서상 당기순이익', fmt(data.결산서상당기순이익)],
+      ['각사업연도소득금액', fmt(data.각사업연도소득금액)],
+      ['개발비', fmt(data.개발비)],
+      ['이연법인세자산', fmt(data.이연법인세자산)],
+      ['이연법인세부채', fmt(data.이연법인세부채)],
+      ['선급비용', fmt(data.선급비용)],
+      ['퇴직금추계액', fmt(data.퇴직금추계액)],
+    ].filter(([,v])=>v!=='—');
+    c.innerHTML=mkXR('세무조정계산서 추출 완료','applyTA()',rows);
+
+  }else{
+    _kl=data;
+    const fmt=v=>v!=null?Math.round(v).toLocaleString()+'원':'—';
+    const rows=[
+      ['사업연도', data.사업연도||'—'],
+      ['이연법인세자산 유보잔액 (차감)', fmt(data.이연법인세자산)],
+      ['이연법인세부채 유보잔액 (가산)', fmt(data.이연법인세부채)],
+      ['기타 양(+)유보 (회계미처리분)', fmt(data.기타양유보)],
+    ].filter(([,v])=>v!=='—');
+    c.innerHTML=mkXR('자본금·적립금명세서(을) 추출 완료','applyKL()',rows);
+  }
+}
+
+function mkXR(title,fn,rows){
+  const btnId='btn-apply-'+Math.random().toString(36).slice(2,7);
+  const rowsHTML=rows.map(([k,v])=>`<div class="xrow"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('');
+  const onclickFn=`${fn};const b=document.getElementById('${btnId}');if(b){b.textContent='✓ 입력 완료';b.style.background='#0369a1';b.style.color='#fff';b.style.cursor='default';b.onclick=null;}`;
+  return `<div class="xres">
+    <div class="xres-head"><span>✓ ${title}</span><button id="${btnId}" class="btn-apply" onclick="${onclickFn}">입력 적용 →</button></div>
+    <div class="xres-body">${rowsHTML}</div>
+  </div>`;
+}
+
+/* ── Apply functions ── */
+function applyBS(){
+  if(!_bs){ toast('추출 데이터 없음','w'); return; }
+  if(_bs.자산총계!=null)    $('totAssets').value=Math.round(_bs.자산총계).toLocaleString('ko-KR');
+  if(_bs.부채총계!=null)    $('totDebt').value=Math.round(_bs.부채총계).toLocaleString('ko-KR');
+  if(_bs.발행주식총수!=null) $('totalSh').value=Math.round(_bs.발행주식총수).toLocaleString('ko-KR');
+  if(_bs.자기주식수)        $('treasSh').value=Math.round(_bs.자기주식수);
+  calc(); toast('재무상태표 데이터 적용 완료','s');
+  $('s3').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function applyIS(zone){
+  // zone: 'is1','is2','is3' 또는 미지정시 적용된 것 모두
+  const apply1=(d,niId,shId)=>{
+    if(!d) return;
+    var niVal=d.각사업연도소득금액!=null?d.각사업연도소득금액:d.당기순이익;
+    if(niVal!=null) $(niId).value=Math.round(niVal).toLocaleString('ko-KR');
+    if(d.발행주식총수!=null) $(shId).value=Math.round(d.발행주식총수).toLocaleString('ko-KR');
+  };
+  if(zone==='is1'||!zone){ apply1(_is1,'ni1','sh1'); }
+  if(zone==='is2'||!zone){ apply1(_is2,'ni2','sh2'); }
+  if(zone==='is3'||!zone){ apply1(_is3,'ni3','sh3'); }
+  calc();
+  const lbl=zone?{is1:'직전1년',is2:'직전2년',is3:'직전3년'}[zone]:'전체';
+  toast(`손익계산서(${lbl}) 데이터 적용 완료`,'s');
+  $('s2').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function applyTA(){
+  if(!_ta){ toast('추출 데이터 없음','w'); return; }
+  const val=_ta.결산서상당기순이익??_ta.각사업연도소득금액;
+  if(val!=null) $('ni1').value=Math.round(val);
+  if(_ta.발행주식총수) $('totalSh').value=Math.round(_ta.발행주식총수);
+  // 세무조정 항목 자동반영
+  let applied=[];
+  if(_ta.개발비!=null && _ta.개발비>0){
+    $('adj-devCost').value=Math.round(_ta.개발비);
+    applied.push('개발비');
+  }
+  if(_ta.이연법인세자산!=null && _ta.이연법인세자산>0){
+    $('adj-deferredTax').value=Math.round(_ta.이연법인세자산);
+    applied.push('이연법인세자산');
+  }
+  if(_ta.이연법인세부채!=null && _ta.이연법인세부채>0){
+    $('adj-deferredLiab').value=Math.round(_ta.이연법인세부채);
+    applied.push('이연법인세부채');
+  }
+  if(_ta.선급비용!=null && _ta.선급비용>0){
+    $('adj-prepaid').value=Math.round(_ta.선급비용);
+    applied.push('선급비용');
+  }
+  if(_ta.퇴직금추계액!=null && _ta.퇴직금추계액>0){
+    $('adj-retire').value=Math.round(_ta.퇴직금추계액);
+    applied.push('퇴직금추계액');
+  }
+  if(applied.length>0){
+    // 세무조정 패널 자동 펼치기
+    const b=$('adj-body'), tog=$('adj-tog');
+    if(b.classList.contains('hidden')){
+      b.classList.remove('hidden');
+      tog.textContent='▼ 접기';
+    }
+  }
+  calc();
+  const msg=applied.length>0
+    ? `세무조정계산서 적용 완료 (${applied.join('·')})`
+    : '세무조정계산서 → 직전1년에 적용. 연도 확인 후 수정하세요.';
+  toast(msg, applied.length>0?'s':'i');
+  $('s2').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function applyKL(){
+  if(!_kl){ toast('추출 데이터 없음','w'); return; }
+  let applied=[];
+  // 해설서(사전-2019-법령해석재산-0276) 기준:
+  // 이연법인세 유보잔액 + 기타양유보만 반영. 개발비·준비금·퇴직금 유보잔액은 제외.
+  const set=(id,val,lbl)=>{ if(val!=null && val>0){ $(id).value=Math.round(val).toLocaleString('ko-KR'); applied.push(lbl); } };
+  set('adj-deferredTax',  _kl.이연법인세자산, '이연법인세자산');
+  set('adj-deferredLiab', _kl.이연법인세부채, '이연법인세부채');
+  if(_kl.기타양유보!=null && _kl.기타양유보>0){
+    $('adj-reserveAdd').value=Math.round(_kl.기타양유보).toLocaleString('ko-KR');
+    applied.push('기타양유보가산');
+  }
+  if(applied.length>0){
+    const b=$('adj-body'), tog=$('adj-tog');
+    if(b.classList.contains('hidden')){ b.classList.remove('hidden'); tog.textContent='▼ 접기'; }
+  }
+  calc();
+  toast(applied.length>0?`자본금·적립금명세서 적용 (${applied.join('·')})`:'추출 항목 없음', applied.length>0?'s':'w');
+  $('s3').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ══════════════════════════════════════
+   FORM BEHAVIOR
+══════════════════════════════════════ */
+function onType(){
+  const t=document.querySelector('input[name="ctype"]:checked').value;
+  const h={
+    general:'<strong>일반법인</strong>: 순손익가치 × 3 + 순자산가치 × 2의 5분의 1 (시행령 §54①1호)',
+    realestate:'<strong>부동산과다법인</strong>: 순손익가치 × 2 + 순자산가치 × 3의 5분의 1 (시행령 §54①2호)<br><small style="color:var(--text3)">자산총액 중 부동산 비율 50% 이상인 법인</small>',
+    assetonly:'<strong>순자산가치만 평가</strong>: 청산·사업개시 전·3년 미만·휴폐업 법인 (시행령 §54①단서)'
+  };
+  $('type-hint').innerHTML=h[t];
+  const _aoH=$('aoHint'); if(_aoH) _aoH.classList.toggle('hidden',t!=='assetonly');
+  const ib=$('incBody');
+  ib.style.opacity=t==='assetonly'?'0.32':'1';
+  ib.style.pointerEvents=t==='assetonly'?'none':'';
+  calc();
+}
+
+function togAdj(){
+  const body=$('adj-body'), tog=$('adj-tog');
+  const open=!body.classList.contains('hidden');
+  body.classList.toggle('hidden',open);
+  tog.textContent=open?'▶ 펼치기':'▼ 접기';
+  calc();
+}
+
+function onGW(){
+  const g=document.querySelector('input[name="gw"]:checked').value;
+  $('gwArea').classList.toggle('hidden',g!=='yes');
+  calc();
+}
+
+/* ══════════════════════════════════════
+   CALCULATION
+══════════════════════════════════════ */
+function calc(){
+  const totSh=nv('totalSh'), trSh=nv('treasSh');
+  const evSh=totSh-trSh;
+
+  /* 순손익가치 */
+  const ni1=nv('ni1'), sh1=nv('sh1')||evSh;
+  const ni2=nv('ni2'), sh2=nv('sh2')||evSh;
+  const ni3=nv('ni3'), sh3=nv('sh3')||evSh;
+  const e1=sh1>0?ni1/sh1:0;
+  const e2=sh2>0?ni2/sh2:0;
+  const e3=sh3>0?ni3/sh3:0;
+  tx('ep1', sh1>0?Math.round(e1).toLocaleString()+'원':'—');
+  tx('ep2', sh2>0?Math.round(e2).toLocaleString()+'원':'—');
+  tx('ep3', sh3>0?Math.round(e3).toLocaleString()+'원':'—');
+  const wAvg=(e1*3+e2*2+e3)/6;
+  const incV=wAvg/0.1;
+  tx('wAvg', isFinite(wAvg)?Math.round(wAvg).toLocaleString()+'원':'—');
+  tx('wFml',`(${Math.round(e1).toLocaleString()}×3 + ${Math.round(e2).toLocaleString()}×2 + ${Math.round(e3).toLocaleString()}×1) ÷ 6`);
+  tx('incVal', isFinite(incV)?Math.round(incV).toLocaleString()+'원':'—');
+
+  /* 순자산가치 */
+  const ast=nv('totAssets'), dbt=nv('totDebt');
+  const gwOn=document.querySelector('input[name="gw"]:checked').value==='yes';
+  const gw=gwOn?nv('gwVal'):0;
+
+  // 세무조정 - 자산 가산
+  const adjEvalDiff   = nv('adj-evalDiff');
+  const adjReserveAdd = nv('adj-reserveAdd');
+  const adjCapIncrease= nv('adj-capIncrease');
+  const adjGovGrant   = nv('adj-govGrant');
+  const adjClaimAdd   = nv('adj-claimAdd');
+  // 세무조정 - 자산 차감
+  const adjPrepaid    = nv('adj-prepaid');
+  const adjDevCost    = nv('adj-devCost');
+  const adjDeferredTax= nv('adj-deferredTax');
+  const adjPreRights  = nv('adj-preRights');
+  const adjCapDecrease= nv('adj-capDecrease');
+  // 세무조정 - 부채
+  const adjRetire       = nv('adj-retire');
+  const adjDeferredLiab = nv('adj-deferredLiab');
+  const adjTaxReserve   = nv('adj-taxReserve');
+
+  const adjAst = adjEvalDiff + adjReserveAdd + adjCapIncrease + adjGovGrant + adjClaimAdd
+               - adjPrepaid - adjDevCost - adjDeferredTax - adjPreRights - adjCapDecrease;
+  const adjDbt = adjRetire + adjDeferredLiab - adjTaxReserve;
+  const adjTotal = adjAst - adjDbt; // 순자산에 미치는 영향
+
+  const netA = ast + adjAst + gw - dbt - adjDbt;
+  const astV = evSh>0 ? netA/evSh : 0;
+
+  // 조정 합계 표시
+  const fmtAdj=x=>{
+    if(x===0) return '0원';
+    return (x>0?'+':'')+Math.round(x).toLocaleString()+'원';
+  };
+  tx('adj-total', isFinite(adjTotal)&&(adjAst||adjDbt)? fmtAdj(adjTotal):'조정 없음');
+  tx('r-adj-ast', adjAst!==0? fmtAdj(adjAst):'0원');
+  tx('r-adj-dbt', adjDbt!==0? fmtAdj(-adjDbt):'0원');  // 부호 반전해서 표시
+
+  tx('r-ast', ast>0?ast.toLocaleString()+'원':'—');
+  tx('r-gw',  gw>0?Math.round(gw).toLocaleString()+'원':'0원');
+  tx('r-dbt', dbt>0?dbt.toLocaleString()+'원':'—');
+  tx('r-na',  evSh>0?Math.round(netA).toLocaleString()+'원':'—');
+  tx('r-sh',  evSh>0?evSh.toLocaleString()+'주':'—');
+  tx('astVal', evSh>0?Math.round(astV).toLocaleString()+'원':'—');
+
+  /* 가중평균 */
+  const ct=document.querySelector('input[name="ctype"]:checked').value;
+  const tLabel={general:'일반법인',realestate:'부동산과다법인',assetonly:'순자산가치만 평가'}[ct];
+  let wgt, fml;
+  if(ct==='assetonly'){ wgt=astV; fml='순자산가치'; }
+  else if(ct==='general'){ wgt=(incV*3+astV*2)/5; fml=`(순손익가치×3 + 순자산가치×2) ÷ 5`; }
+  else{ wgt=(incV*2+astV*3)/5; fml=`(순손익가치×2 + 순자산가치×3) ÷ 5`; }
+
+  /* 80% 하한 */
+  const fl=astV*0.8;
+  const afterFl=Math.max(wgt,fl);
+  const flApplied=afterFl>wgt+0.5 && ct!=='assetonly';
+  const fin=afterFl;
+  const ready=evSh>0 && (ast>0||dbt>0);
+
+  tx('rr-type', tLabel);
+  tx('rr-inc', isFinite(incV)?Math.round(incV).toLocaleString()+'원':'—');
+  tx('rr-ast', evSh>0?Math.round(astV).toLocaleString()+'원':'—');
+  tx('rr-fml', fml||'—');
+  tx('rr-wgt', ready&&isFinite(wgt)?Math.round(wgt).toLocaleString()+'원':'—');
+  tx('rr-w2',  ready&&isFinite(wgt)?Math.round(wgt).toLocaleString()+'원':'—');
+  tx('rr-80',  evSh>0?Math.round(fl).toLocaleString()+'원':'—');
+  tx('rr-af',  ready?Math.round(afterFl).toLocaleString()+'원':'—');
+  tx('rr-corp', sv('corpName')||'(미입력)');
+  tx('rr-date', sv('baseDate')||'(미입력)');
+  tx('rr-tsh', totSh>0?totSh.toLocaleString()+'주':'—');
+  tx('rr-esh', evSh>0?evSh.toLocaleString()+'주':'—');
+
+  /* 80% 하한 노트 */
+  const fn=$('floor-note');
+  if(ct!=='assetonly'&&ready){
+    fn.innerHTML=flApplied
+      ?`<div class="wbox">⚠️ 가중평균(${Math.round(wgt).toLocaleString()}원)이 순자산가치의 80%(${Math.round(fl).toLocaleString()}원)에 미달 → 80% 하한 적용 (시행령 §54③)</div>`
+      :`<div class="hbox">✓ 가중평균(${Math.round(wgt).toLocaleString()}원) ≥ 순자산가치 80%(${Math.round(fl).toLocaleString()}원) → 가중평균 적용</div>`;
+  } else fn.innerHTML='';
+
+  /* 최종값 */
+  if(ready && isFinite(fin)){
+    $('fv-amt').innerHTML=Math.round(fin).toLocaleString()+'<span class="fv-unit">원</span>';
+    tx('fv-sub', (sv('baseDate')||'평가기준일')+(flApplied?' (80% 하한 적용)':''));
+    tx('rr-fin', Math.round(fin).toLocaleString()+'원');
+  } else {
+    $('fv-amt').innerHTML='—<span class="fv-unit">원</span>';
+    tx('fv-sub','입력값을 모두 채우면 계산됩니다');
+    tx('rr-fin','—');
+  }
+
+  /* Sidebar preview */
+  const p=x=>evSh>0&&isFinite(x)?Math.round(x).toLocaleString()+'원':'—';
+  tx('pv-i', p(incV)); tx('pv-a', p(astV)); tx('pv-w', p(wgt)); tx('pv-8', p(fl));
+  tx('pv-fin', ready&&isFinite(fin)?Math.round(fin).toLocaleString()+'원':'—');
+
+  /* STEP 5: 할증평가 */
+  calcHaljeung(fin, ready&&isFinite(fin));
+}
+
+
+/* ══════════════════════════════════════
+   STEP 5: 최대주주 할증평가
+══════════════════════════════════════ */
+function onMajSh(){
+  const v=document.querySelector('input[name="majsh"]:checked').value;
+  $('majsh-body').classList.toggle('hidden', v==='no');
+  calc();
+}
+
+function onIndSel(){ calc(); }
+
+function toggleEx(div, cbId){
+  const cb=$(cbId);
+  if(event.target===cb) return; // checkbox itself clicked, handled by onchange
+  cb.checked=!cb.checked;
+  markEx(cb);
+  calc();
+}
+function markEx(cb){
+  cb.closest('.ex-item').classList.toggle('checked', cb.checked);
+}
+
+// 중소기업 판단
+function judgeSME(){
+  const indSel=$('ind-sel').value;
+  const avgSales=parseFloat($('avg-sales').value)||0;
+  const totAssets=parseFloat($('tot-assets-sme').value)||0;
+  const indep=document.querySelector('input[name="indep"]:checked')?.value||'ok';
+  const grace=$('chk-grace').checked;
+
+  // 업종 기준
+  const threshold = indSel ? parseInt(indSel.replace(/[^0-9]/g,'')) : null;
+
+  let salesOK = threshold!=null && avgSales>0 && avgSales<=threshold;
+  let assetOK = totAssets===0 || totAssets<5000; // 자산 미입력 시 미확인
+  let indepOK = indep==='ok';
+
+  const detail=[];
+  if(threshold!=null){
+    detail.push({k:`업종 기준 (${threshold}억 이하)`, v:avgSales>0?(avgSales<=threshold?'✓ 충족':'✗ 초과'):'(미입력)', ok:salesOK});
+  } else {
+    detail.push({k:'업종 기준', v:'(업종 미선택)', ok:false});
+    salesOK=false;
+  }
+  detail.push({k:`자산총액 5,000억 미만`, v:totAssets>0?(totAssets<5000?'✓ 충족 ('+totAssets.toLocaleString()+'억원)':'✗ 초과 ('+totAssets.toLocaleString()+'억원)'):'(미입력)', ok:assetOK});
+  detail.push({k:'독립성 기준', v:indepOK?'✓ 충족':'✗ 위반 (대기업 계열)', ok:indepOK});
+
+  // 판정
+  let isSME = salesOK && assetOK && indepOK;
+  if(!isSME && grace) isSME = true; // 유예기간
+
+  // 렌더
+  const detailEl=$('sme-detail');
+  detailEl.innerHTML=detail.map(d=>`<div class="sme-row"><span class="k">${d.k}</span><span class="v" style="color:${d.ok?'var(--grn)':'var(--red)'}">${d.v}</span></div>`).join('');
+
+  const rb=$('sme-result-box');
+  if(isSME){
+    rb.innerHTML=`<div class="sme-result sme-ok">✓ 중소기업 해당 → 할증평가 <strong>면제</strong> (상증법 §63③)</div>`;
+    if(grace && !( salesOK && assetOK && indepOK)){
+      rb.innerHTML+=`<div style="font-size:10px;color:var(--text3);margin-top:4px;">※ 유예기간 중 중소기업으로 봄 (중기법 §2③)</div>`;
+    }
+  } else {
+    rb.innerHTML=`<div class="sme-result sme-no">✗ 중소기업 미해당 → 할증평가 적용 검토</div>`;
+  }
+  return isSME;
+}
+
+// 중견기업 판단
+function judgeMidBiz(){
+  const midSales=parseFloat($('mid-sales').value)||0;
+  const after2023=document.querySelector('input[name="mid-date"]:checked')?.value==='after2023';
+  const rb=$('mid-result-box');
+
+  if(!after2023){
+    rb.innerHTML=`<div class="sme-result sme-no" style="font-size:11px;">2023.1.1. 이전 → 중견기업 할증면제 미적용</div>`;
+    return false;
+  }
+  if(midSales===0){
+    rb.innerHTML=`<div style="font-size:11px;color:var(--text3);">매출액을 입력하면 중견기업 해당 여부를 판단합니다</div>`;
+    return false;
+  }
+  const isMid = midSales < 5000;
+  if(isMid){
+    rb.innerHTML=`<div class="sme-result sme-mid">✓ 중견기업 (매출 ${midSales.toLocaleString()}억원 < 5,000억원) → 할증평가 <strong>면제</strong> (상증법 §63③, 2023.1.1.↑)</div>`;
+  } else {
+    rb.innerHTML=`<div class="sme-result sme-no">✗ 매출 5,000억원 이상 → 중견기업 면제 미적용</div>`;
+  }
+  return isMid;
+}
+
+// 할증평가 계산 (calc에서 호출)
+function calcHaljeung(baseVal, ready){
+  if(!ready || !isFinite(baseVal)){ tx('pv-hal','—'); return; }
+
+  const isMaj=document.querySelector('input[name="majsh"]:checked')?.value==='yes';
+  if(!isMaj){ tx('pv-hal','—'); return; }
+
+  const isSME=judgeSME();
+  const isMid=judgeMidBiz();
+
+  // 기타 면제사유 체크
+  const exempts=Array.from(document.querySelectorAll('input[name="exempt"]:checked')).map(e=>e.value);
+  const otherExempt=exempts.length>0;
+
+  const isExempt = isSME || isMid || otherExempt;
+
+  const pct=parseFloat($('maj-pct').value)||0;
+  const rate = pct>50 ? 0.30 : 0.20;
+
+  tx('hal-base', Math.round(baseVal).toLocaleString()+'원');
+
+  if(isExempt){
+    const reasons=[];
+    if(isSME) reasons.push('중소기업');
+    if(isMid) reasons.push('중견기업');
+    if(exempts.length>0) reasons.push('기타 면제사유');
+    $('hal-exempt-lbl').innerHTML=`<span class="hal-exempt">면제 (${reasons.join(', ')})</span>`;
+    tx('hal-rate-lbl','—');
+    tx('hal-add','—');
+    $('hal-final').textContent=Math.round(baseVal).toLocaleString();
+    $('hal-rate-badge').innerHTML=`<span class="hal-exempt">할증 면제</span>`;
+    tx('pv-hal', Math.round(baseVal).toLocaleString()+'원');
+  } else {
+    const rateLabel = rate===0.30?'30% (지분 50% 초과)':'20% (지분 50% 이하)';
+    $('hal-exempt-lbl').innerHTML=`<span style="color:var(--red);font-weight:600;">적용 (${rateLabel})</span>`;
+    tx('hal-rate-lbl', rateLabel);
+    const addAmt=baseVal*rate;
+    const finalAmt=baseVal*(1+rate);
+    tx('hal-add', Math.round(addAmt).toLocaleString()+'원');
+    $('hal-final').textContent=Math.round(finalAmt).toLocaleString();
+    $('hal-rate-badge').innerHTML=`<span class="hal-rate">+${rate*100}%</span>`;
+    tx('pv-hal', Math.round(finalAmt).toLocaleString()+'원');
+  }
+}
+
+/* ══════════════════════════════════════
+   RESET
+══════════════════════════════════════ */
+function resetAll(){
+  if(!confirm('모든 입력값을 초기화하시겠습니까?')) return;
+  ['corpName','baseDate','totalSh','treasSh',
+   'ni1','sh1','ni2','sh2','ni3','sh3',
+   'totAssets','totDebt','gwVal',
+   'adj-evalDiff','adj-reserveAdd','adj-capIncrease','adj-govGrant','adj-claimAdd',
+   'adj-prepaid','adj-devCost','adj-deferredTax','adj-preRights','adj-capDecrease',
+   'adj-retire','adj-deferredLiab','adj-taxReserve',
+   'maj-pct','avg-sales','tot-assets-sme','mid-sales'].forEach(id=>{ const e=$(id); if(e) e.value=''; });
+  document.querySelector('input[name="ctype"][value="general"]').checked=true;
+  document.querySelector('input[name="gw"][value="no"]').checked=true;
+  document.querySelector('input[name="majsh"][value="no"]').checked=true;
+  document.querySelector('input[name="indep"][value="ok"]').checked=true;
+  document.querySelector('input[name="mid-date"][value="after2023"]').checked=true;
+  if($('chk-grace')) $('chk-grace').checked=false;
+  document.querySelectorAll('input[name="exempt"]').forEach(cb=>{ cb.checked=false; cb.closest('.ex-item').classList.remove('checked'); });
+  $('ind-sel').value='';
+  ['bs','kl','is1','is2','is3'].forEach(z=>{
+    const dz=$(`dz-${z}`); if(dz) dz.className='dz';
+    const fn=$(`fn-${z}`); if(fn){ fn.textContent=''; fn.classList.add('hidden'); }
+    const xr=$(`xr-${z}`); if(xr) xr.innerHTML='';
+    const fi=$(`fi-${z}`); if(fi) fi.value='';
+  });
+  _bs=_kl=_is1=_is2=_is3=null;
+  onType(); onGW(); onMajSh(); calc();
+}
+
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+renderList();
+calc();
+
+
+/* ══ API 순차 큐 (Rate Limit 방지) ══ */
+const _apiQueue = [];
+let _apiRunning = false;
+
+function queueCall(file, z) {
+  return new Promise((resolve, reject) => {
+    _apiQueue.push({ file, z, resolve, reject });
+    if (!_apiRunning) processQueue();
+  });
+}
+
+async function processQueue() {
+  if (_apiRunning || _apiQueue.length === 0) return;
+  _apiRunning = true;
+  while (_apiQueue.length > 0) {
+    const { file, z, resolve, reject } = _apiQueue.shift();
+    try {
+      const data = await callClaude(file, z);
+      resolve(data);
+    } catch (err) {
+      reject(err);
+    }
+    if (_apiQueue.length > 0) {
+      // 다음 요청 전 2초 대기 (Rate Limit 방지)
+      await new Promise(r => setTimeout(r, 10000));
+    }
+  }
+  _apiRunning = false;
+}
+
+
+/* ══ 숫자 입력 실시간 천단위 포맷 ══ */
+function fmtNum(el){
+  const raw = el.value.replace(/[^0-9-]/g,'');
+  if(raw===''||raw==='-'){el.value=raw;return;}
+  const num = parseInt(raw,10);
+  if(isNaN(num)) return;
+  const pos = el.selectionStart;
+  const prevLen = el.value.length;
+  el.value = num.toLocaleString('ko-KR');
+  // 커서 위치 보정
+  const diff = el.value.length - prevLen;
+  el.setSelectionRange(pos+diff, pos+diff);
+}
+
+
+/* ══ 연도별 JSON 불러오기 ══ */
+const _yrJSON = {1:null, 2:null, 3:null};
+
+function loadYrJSON(input, yr){
+  const file=input.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      _yrJSON[yr]=JSON.parse(e.target.result);
+      const meta=_yrJSON[yr]._meta||{};
+      const ni=_yrJSON[yr].순손익조정||_yrJSON[yr].순손익가치_조정||{};
+      const adj=Math.round(ni.순조정액||0);
+      const add=Math.round(ni.가산합계||0);
+      const dec=Math.round(ni.차감합계||0);
+      const st=$('json-status-'+yr);
+      if(st){
+        const corp=meta.법인명||meta.corpName||'';
+        const yr_lbl=meta.사업연도||meta.year||'';
+        st.innerHTML=(corp?'<b style="color:var(--text);">'+corp+'</b> '+(yr_lbl?yr_lbl+'년':'')+'<br>':'')
+          +'<span style="color:var(--acc);">순조정액: '+(adj>=0?'+':'')+adj.toLocaleString()+'원</span>'
+          +'<br><span style="color:var(--text3);">+'+add.toLocaleString()+' / -'+dec.toLocaleString()+'</span>';
+        st.style.color='var(--text2)';
+      }
+      // dot 녹색
+      const dot=$('json-dot-'+yr); if(dot) dot.style.background='var(--grn)';
+      // ni 반영 버튼 활성화
+      const btn=$('btn-json-'+yr);
+      if(btn){btn.disabled=false;btn.style.opacity='1';}
+      // 법인명 자동 채우기 (비어 있을 때)
+      const corp=meta.법인명||meta.corpName||'';
+      if(corp){const el=$('corpName');if(el&&!el.value.trim())el.value=corp;}
+      // STEP3 버튼 활성화 (1년 로드 시)
+      if(yr===1){
+        const b=$('btn-step3-json');
+        if(b){b.disabled=false;b.style.opacity='1';}
+        const s=$('json-step3-status');
+        const ast=_yrJSON[yr].순자산조정||{};
+        const items=[];
+        if(ast['개발비(차감)'])    items.push('개발비');
+        if(ast['이연법인세자산(차감)']) items.push('이연자산');
+        if(ast['이연법인세부채(가산)']) items.push('이연부채');
+        if(ast['퇴직금추계액(가산)'])  items.push('퇴직금');
+        if(ast['준비금(차감)'])       items.push('준비금');
+        if(ast['선급비용(차감)'])     items.push('선급비용');
+        if(s) s.textContent='직전1년 로드 완료 — STEP3 적용 항목: '+(items.length?items.join('·'):'없음');
+      }
+      // 전체 일괄 버튼: 1년 이상 로드 시 활성화
+      const anyLoaded=_yrJSON[1]||_yrJSON[2]||_yrJSON[3];
+      const allBtn=$('btn-all-json');
+      if(allBtn&&anyLoaded){allBtn.disabled=false;allBtn.style.opacity='1';}
+      toast('직전'+yr+'년 JSON 로드 완료','s');
+    }catch(err){toast('JSON 오류: '+err.message,'e');}
+  };
+  reader.readAsText(file);
+}
+
+function applyYrJSON(yr){
+  const d=_yrJSON[yr];
+  if(!d){toast('JSON을 먼저 불러오세요','w');return;}
+
+  const ni=d.순손익조정||d.순손익가치_조정||{};
+  const niId='ni'+yr;
+  const niEl=$(niId);
+  if(!niEl) return;
+
+  const curNi=parseFloat((niEl.value||'').replace(/,/g,''))||0;
+  const niAdj=Math.round(ni.순조정액||ni.niNet||0);   // 가산 - 차감 순조정액
+  const niAdd=Math.round(ni.가산합계||ni.niAdd||0);
+  const niDec=Math.round(ni.차감합계||ni.niDec||0);
+
+  let newVal, mode;
+
+  if(curNi !== 0){
+    // 법인세과세표준신고서 또는 손익계산서로 이미 입력된 경우
+    // → 결산서상 당기순이익으로 간주하고 순조정액 가산
+    newVal = curNi + niAdj;
+    mode = '결산순이익('+curNi.toLocaleString()+') + 순조정액('+(niAdj>=0?'+':'')+niAdj.toLocaleString()+') = '+newVal.toLocaleString()+'원';
+  } else {
+    // 빈 필드 → 순조정액만 입력 (결산순이익은 별도 드래그 필요)
+    newVal = niAdj;
+    mode = '순조정액 '+niAdj.toLocaleString()+'원 입력 (결산순이익 드래그 후 재적용 권장)';
+  }
+
+  niEl.value = newVal.toLocaleString('ko-KR');
+  calc();
+
+  // 버튼 완료 표시
+  const btn=$('btn-json-'+yr);
+  if(btn){
+    btn.textContent='✓ 적용 완료';
+    btn.style.background='#0369a1';
+    btn.style.opacity='1';
+    btn.onclick=null;
+  }
+
+  // 상세 힌트 표시
+  const hintId='ni-hint-'+yr;
+  let hint=document.getElementById(hintId);
+  if(!hint){
+    hint=document.createElement('div');
+    hint.id=hintId;
+    if(niEl.parentNode) niEl.parentNode.appendChild(hint);
+  }
+  hint.className='ni-hint';
+  hint.innerHTML=
+    '<span style="color:var(--grn);font-weight:700;">§17의3 적용</span> '+mode+'<br>'+
+    '<span style="color:var(--text3);">가산합계: +'+niAdd.toLocaleString()+'원 / 차감합계: -'+niDec.toLocaleString()+'원</span>';
+
+  toast('직전'+yr+'년 각사업연도소득금액 반영: '+newVal.toLocaleString()+'원','s');
+}
+
+function applyAllJSON(){
+  // 로드된 연도별 ni 값 일괄 반영
+  let niApplied=0;
+  [1,2,3].forEach(yr=>{
+    if(!_yrJSON[yr]) return;
+    const d=_yrJSON[yr];
+    const ni=d.순손익조정||d.순손익가치_조정||{};
+    const niAdj=Math.round(ni.순조정액||ni.niNet||0);
+    const niId='ni'+yr;
+    const niEl=$(niId); if(!niEl) return;
+    const curNi=parseFloat((niEl.value||'').replace(/,/g,''))||0;
+    let newVal;
+    if(curNi!==0){
+      newVal=curNi+niAdj;
+    }else{
+      newVal=niAdj;
+    }
+    niEl.value=newVal.toLocaleString('ko-KR');
+    // hint
+    const hintId='ni-hint-'+yr;
+    let hint=document.getElementById(hintId);
+    if(!hint){hint=document.createElement('div');hint.id=hintId;if(niEl.parentNode)niEl.parentNode.appendChild(hint);}
+    hint.className='ni-hint';
+    hint.innerHTML='<span style="color:var(--grn);font-weight:700;">§17의3 적용</span> 순조정액 '+(niAdj>=0?'+':'')+niAdj.toLocaleString()+'원 반영';
+    // btn
+    const btn=$('btn-json-'+yr);
+    if(btn){btn.textContent='✓ 적용 완료';btn.style.background='#0369a1';btn.onclick=null;}
+    niApplied++;
+  });
+  // STEP3 적용 (yr1 기준)
+  if(_yrJSON[1]) applyStep3JSON();
+  // 법인명 채우기
+  const meta=(_yrJSON[1]||_yrJSON[2]||_yrJSON[3])?._meta||{};
+  const corp=meta.법인명||meta.corpName||'';
+  if(corp){const el=$('corpName');if(el&&!el.value.trim())el.value=corp;}
+  calc();
+  // 버튼 완료 표시
+  const allBtn=$('btn-all-json');
+  if(allBtn){allBtn.textContent='✓ 일괄 적용 완료';allBtn.style.background='#0369a1';}
+  toast('전체 일괄 적용 완료 ('+niApplied+'개년 ni + STEP3)','s');
+  $('s2').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function applyStep3JSON(){
+  const d=_yrJSON[1]; if(!d){toast('직전 1년 JSON을 먼저 불러오세요','w');return;}
+  const ast=d.순자산조정||d.순자산가치_조정||{};
+  // 추출기 JSON: 순자산조정.개발비(차감) 등 직접 접근
+  const adj={
+    adj_devCost:     ast['개발비(차감)']        || (d.순자산가치_조정?.평가앱_STEP3_입력값?.adj_devCost)     || 0,
+    adj_deferredTax: ast['이연법인세자산(차감)']  || (d.순자산가치_조정?.평가앱_STEP3_입력값?.adj_deferredTax) || 0,
+    adj_deferredLiab:ast['이연법인세부채(가산)']  || (d.순자산가치_조정?.평가앱_STEP3_입력값?.adj_deferredLiab)|| 0,
+    adj_retire:      ast['퇴직금추계액(가산)']   || (d.순자산가치_조정?.평가앱_STEP3_입력값?.adj_retire)      || 0,
+    adj_taxReserve:  ast['준비금(차감)']         || (d.순자산가치_조정?.평가앱_STEP3_입력값?.adj_taxReserve)   || 0,
+    adj_prepaid:     ast['선급비용(차감)']       || (d.순자산가치_조정?.평가앱_STEP3_입력값?.adj_prepaid)     || 0,
+    adj_evalDiff:    ast.adj_evalDiff     || 0,
+    adj_reserveAdd:  ast.adj_reserveAdd   || 0,
+    adj_capIncrease: ast.adj_capIncrease  || 0,
+    adj_govGrant:    ast.adj_govGrant     || 0,
+    adj_claimAdd:    ast.adj_claimAdd     || 0,
+    adj_preRights:   ast.adj_preRights    || 0,
+    adj_capDecrease: ast.adj_capDecrease  || 0,
+  };
+  const setV=(id,val)=>{
+    const el=$(id);
+    if(el&&val!=null&&val!==0){
+      el.value=Math.round(Math.abs(val)).toLocaleString('ko-KR');
+    }
+  };
+  setV('adj-evalDiff',    adj.adj_evalDiff);
+  setV('adj-reserveAdd',  adj.adj_reserveAdd);
+  setV('adj-capIncrease', adj.adj_capIncrease);
+  setV('adj-govGrant',    adj.adj_govGrant);
+  setV('adj-claimAdd',    adj.adj_claimAdd);
+  setV('adj-prepaid',     adj.adj_prepaid);
+  setV('adj-devCost',     adj.adj_devCost);
+  setV('adj-deferredTax', adj.adj_deferredTax);
+  setV('adj-preRights',   adj.adj_preRights);
+  setV('adj-capDecrease', adj.adj_capDecrease);
+  setV('adj-retire',      adj.adj_retire);
+  setV('adj-deferredLiab',adj.adj_deferredLiab);
+  setV('adj-taxReserve',  adj.adj_taxReserve);
+  // 세무조정 패널 펼치기
+  const b=$('adj-body'),tog=$('adj-tog');
+  if(b&&b.classList.contains('hidden')){b.classList.remove('hidden');if(tog)tog.textContent='▼ 접기';}
+  // 법인명
+  const meta=d._meta||{};
+  if(meta.법인명){const el=$('corpName');if(el&&!el.value)el.value=meta.법인명;}
+  calc();
+  const btn=$('btn-step3-json');
+  if(btn){btn.textContent='✓ STEP3 적용 완료';btn.style.background='#0369a1';btn.onclick=null;}
+  const st=$('json-step3-status');
+  if(st){st.textContent='STEP3 세무조정 적용 완료';st.style.color='var(--grn)';}
+  toast('STEP3 세무조정 적용 완료','s');
+  $('s3').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+
+document.addEventListener('DOMContentLoaded',function(){
+  var saved=localStorage.getItem('_ak');
+  if(saved){var el=document.getElementById('ak-inp');if(el)el.value=saved;}
+});
+</script>
+</body>
+</html>
